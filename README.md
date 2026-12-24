@@ -1,10 +1,14 @@
 # 陕西理工大学南校区 · Three.js 场景原型
 
+基于 Three.js 的南校区校园漫游原型：按参考地图重新排布校园路网与楼群，包含南门、图书馆、明德楼、天汉湖，以及东门、三栋精修教学楼、门禁和广场绿化等细节。
+
 ## 打开场景
 
 双击 **[dist/campus.html](dist/campus.html)**，用支持 WebGL 2 的 Chrome 或 Edge 打开。模型、纹理、控制器和 Three.js 运行库都在这个文件里，可以离线运行。默认视角在东门上空。全屏功能取决于浏览器支持。
 
-## 第一阶段 · 东门到知行楼
+`dist/` 是构建产物，不包含在 Git 仓库中。从 GitHub 克隆后，请先按[继续开发](#继续开发)执行 `npm ci` 和 `npm run build`；本地已有构建可直接打开。
+
+## 场景与功能
 
 [道路与楼宇对比](preview/compare.html#street) 包含[艺术楼旁车道](preview/street-new-parking.jpg)、[艺术楼正面](preview/street-new-art.jpg)、[窗台近景](preview/street-new-windows.jpg)、[致远楼入口](preview/street-new-zhiyuan.jpg)、[知行楼门厅](preview/street-new-doors.jpg)、[知行楼全貌](preview/street-new-zhixing.jpg)和[广场航拍](preview/street-new-aerial.jpg)。拖动分隔线或按 1 到 7 切换机位。
 
@@ -22,7 +26,7 @@
 
 从东门面向校内，按 **8** 看正前方的[知行楼](preview/east-zhixing-front.jpg)，**9** 看右侧的[艺术楼](preview/east-art.jpg)，**0** 看左侧的[致远楼](preview/east-zhiyuan.jpg)。在这三个机位直接按 **V** 落在入口中线上，按住 **W** 可走到对应楼门前。
 
-按 **H** 或点击右上角问号，可以在“自动、高清、流畅”之间切换。自动模式在触摸设备上优先降低渲染分辨率和阴影分辨率。流畅模式简化近景材质、提前切换远景建筑。地面和贴图的初始分辨率在打开页面时确定，调整档位后可刷新以按新档位重新分配。东门主体常驻内存，远景切换减少绘制量，尚未实现全校园按区下载或内存卸载。
+按 **H** 或点击右上角问号打开操作说明，底部的“画面质量”下拉框可选择“自动、高清、流畅”。自动模式在触摸设备上优先降低渲染分辨率和阴影分辨率。流畅模式简化近景材质、提前切换远景建筑。地面和贴图的初始分辨率在打开页面时确定，调整档位后可刷新以按新档位重新分配。东门主体常驻内存，远景切换减少绘制量，尚未实现全校园按区下载或内存卸载。
 
 全场景使用 PBR Neutral 色调映射和统一曝光，压住白墙、天空与玻璃的过亮高光；太阳改为更偏侧的斜射光，减弱天光补光并降低远景雾密度，让建筑明暗面、投影和远景层次更清楚。电脑端的高清档会在像素预算内以约 1.3 倍像素超采样渲染，并把东门贴图的各向异性过滤提高到 16；自动和流畅档保留原来的分辨率预算。
 
@@ -47,6 +51,37 @@
 隐藏界面后可以再次按 U，或将鼠标移到右上角显示恢复按钮。步行使用简化碰撞体，避开楼栋、树干、湖水和部分设施。切换到步行时会寻找附近能落脚的位置。飞行模式允许穿过建筑。小地图按原图方向绘制，N 约指向图纸右上方。
 
 电脑端把鼠标悬停在已命名的建筑上会显示楼名（知行楼、艺术楼、致远楼、图书馆、明德楼、体育馆、东门、南门，以及博文楼、博馨楼、体育学院、学生公寓和各编号宿舍楼等）；拖动画面、锁定鼠标或隐藏界面时不显示提示。按 **6** 进入全景时，场景里会用“我”标记指出进入全景前所在的位置，左下角小地图的蓝色箭头与“我”字样同步表示当前位置和朝向。
+
+## 项目架构
+
+项目按“数据 / 规则 / 表现 / 组合根”分层，依赖只允许单向指向底层：
+
+```text
+src/
+├─ main.js                 # 组合根：创建相机/渲染器、连接各层、帧循环
+├─ app/campus.js           # 静态校园一次性装配
+├─ data/
+│  ├─ views.js             # 相机预设、视角索引
+│  └─ reference-layout.js  # 参考地图提取的楼栋体块与道路中心线
+├─ logic/
+│  ├─ state.js             # 会话状态（单一事实来源）
+│  ├─ navigation.js        # 移动、碰撞、落地与地名规则
+│  └─ places.js            # 楼名拾取体量
+├─ ui/
+│  ├─ controls.js          # 键盘、指针、滚轮、触屏输入
+│  ├─ radar.js             # 小地图绘制
+│  ├─ person-pin.js        # 全景“我”位置标记
+│  └─ building-tooltip.js  # 悬停楼名提示
+├─ world.js / ground.js / architecture.js / landscape.js / lakeside.js
+├─ east-gate.js / style.css
+└─ east/                   # 东门、三栋教学楼、材质、植被与街道细节
+```
+
+- **数据流**：输入只修改 `state`；移动和碰撞规则读写 `state`；帧循环读取状态更新相机、场景与 HUD；表现组件只读状态并绘制自己的 DOM。
+- **解耦方式**：`createNavigation`、`createBuildingTooltip`、`createControls` 等工厂通过参数注入碰撞依赖、相机或命令，避免直接互相调用。
+- **架构守卫**：`npm run check:arch` 运行 `scripts/check-architecture.mjs`，检查分层依赖方向和循环引用。
+
+完整的分层规则、模块 API、设计取舍和扩展约定见 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
 ## 建模依据与取舍
 
@@ -86,6 +121,7 @@ npm run build
 
 - `npm run dev` 启动本地 Vite 服务。
 - `npm run build` 生成可部署的 dist 目录和独立文件 dist/campus.html。
+- `npm run check:arch` 运行架构检查：验证 `data ← logic ← ui ← app/main` 的依赖方向，并检测循环引用。
 - `npm test` 重新构建并用本机 Chrome 离线检查画面与交互，截图输出到 preview。需要已安装 Chrome。模拟触控测试覆盖界面与切换功能，未测试手机硬件性能。
 - `node verify-east.mjs` 在构建后用本地 HTTP 预览检查部署版，记录东门向前飞行时的 60 帧浏览器回调间隔，结果写入 [benchmark.json](preview/benchmark.json)。两个视口都使用桌面 GPU，不能据此推算手机帧率。
 - 仅检查电脑端时，构建后依次执行 `node check.mjs --desktop` 和 `node verify-east.mjs --desktop`，测量结果在 [benchmark-desktop.json](preview/benchmark-desktop.json)。
