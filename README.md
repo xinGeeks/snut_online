@@ -1,0 +1,115 @@
+# 陕西理工大学南校区 · Three.js 场景原型
+
+## 打开场景
+
+双击 **[dist/campus.html](dist/campus.html)**，用支持 WebGL 2 的 Chrome 或 Edge 打开。模型、纹理、控制器和 Three.js 运行库都在这个文件里，可以离线运行。默认视角在东门上空。全屏功能取决于浏览器支持。
+
+## 第一阶段 · 东门到知行楼
+
+[道路与楼宇对比](preview/compare.html#street) 包含[艺术楼旁车道](preview/street-new-parking.jpg)、[艺术楼正面](preview/street-new-art.jpg)、[窗台近景](preview/street-new-windows.jpg)、[致远楼入口](preview/street-new-zhiyuan.jpg)、[知行楼门厅](preview/street-new-doors.jpg)、[知行楼全貌](preview/street-new-zhixing.jpg)和[广场航拍](preview/street-new-aerial.jpg)。拖动分隔线或按 1 到 7 切换机位。
+
+三栋楼的入口玻璃用视线与虚拟房间的交点模拟纵深，门厅内的地砖、顶灯、柱子和走廊会随观察角度变化。门厅和教室布局属于视觉近似，步行仍停在门外。窗下雨痕、空调支架、雨水管和花盆均为外观细节。电脑端的两侧车道使用本地沥青材质，停车线跟随既有车辆位置绘制。标线、雨水篦子及路面修补痕迹按场景估算，未按现场逐项测绘。
+
+[植被与光影对比](preview/compare.html#green) 包含[树池座椅](preview/green-new-trees.jpg)、[林荫步道](preview/green-new-sun.jpg)、[水池旁的草坪](preview/green-new-garden.jpg)和[东门航拍](preview/green-new-reference.jpg)等七个固定机位。拖动分隔线查看前后变化，按数字 1 到 7 切换机位。
+
+电脑端自动和高清档在靠近东门广场时显示轻微风动和近景草叶。开启系统的“减少动态效果”会停用风动。树冠明暗按模型上方的叶片密度估算。广场靠致远楼一排的树影随风小幅偏移，其他投影沿用静态阴影贴图。草坪和树池中的植物种类、修剪形状、冠幅和木条材质属于美术近似。
+
+[东门精修前后对比](preview/compare.html#gate) 包含七个同机位视角。按 1 至 7 切换，拖动分隔线对比。也可直接查看 [校名石](preview/gate-new-stone.jpg)、[人行通道](preview/gate-new-arcade.jpg) 和 [进校视角](preview/gate-new-entry.jpg)。
+
+按 **7** 回到东门上空，按 **V** 落地。用 **A / D** 对准任意一侧门洞里的玻璃摆门，再按住 **W** 进校。两侧各有两条人行通道，步行靠近时[闸机屏幕](preview/gate-reader.jpg)会显示验证通过，指示灯变绿，[摆门打开](preview/gate-open.jpg)，离开后自动关闭，出校时同样有效。验证仅由玩家位置触发，不调用摄像头，也不采集人脸信息。飞行模式可以直接穿过。
+
+穿过闸机后向广场中间靠拢，沿中轴线登上两段台阶，穿过双水池之间的平台到达知行楼。按 **3** 回到天汉湖。
+
+从东门面向校内，按 **8** 看正前方的[知行楼](preview/east-zhixing-front.jpg)，**9** 看右侧的[艺术楼](preview/east-art.jpg)，**0** 看左侧的[致远楼](preview/east-zhiyuan.jpg)。在这三个机位直接按 **V** 落在入口中线上，按住 **W** 可走到对应楼门前。
+
+按 **H** 或点击右上角问号，可以在“自动、高清、流畅”之间切换。自动模式在触摸设备上优先降低渲染分辨率和阴影分辨率。流畅模式简化近景材质、提前切换远景建筑。地面和贴图的初始分辨率在打开页面时确定，调整档位后可刷新以按新档位重新分配。东门主体常驻内存，远景切换减少绘制量，尚未实现全校园按区下载或内存卸载。
+
+[七个固定机位的前后对比](preview/compare.html) · [路边车辆](preview/east-parking.jpg) · [树池近景](preview/east-trees.jpg) · [东门航拍](preview/east-reference.jpg) · [广场步行](preview/east-plaza.jpg) · [知行楼](preview/east-zhixing.jpg)
+
+电脑端东门广场及三栋楼周边的 30 辆停放汽车、52 棵树使用用户提供的 Blender 模型。汽车共享一款车身，车漆有多种配色，车牌为虚构编号。树木沿用模型的枝干、叶片和树皮纹理，树高、转角和色调随位置变化。致远楼门前另设两排静态电动车。触屏设备及其他区域继续用简化模型。
+
+教学楼、知行楼及车窗的玻璃使用从广场采集的静态环境贴图，倒影随视角变化，近距离的反射位置有近似误差。自动和高清档在电脑上为东门周边增加屏幕空间环境光遮蔽，增强窗台、台阶和墙角的接触阴影。流畅档关闭这项效果。
+
+| 操作 | 键鼠 | 触屏 |
+| --- | --- | --- |
+| 看向四周 | 拖动鼠标，或双击画面锁定鼠标后直接转向，Esc 释放 | 单指滑动 |
+| 移动 | W 前进、S 后退、A 左移、D 右移，松开停止。方向键也可用 | 左下角摇杆 |
+| 加速 | 移动时按住左或右 Shift，速度变为 2.85 倍，松开恢复 | — |
+| 步行 / 飞行 | V | 右下模式键 |
+| 飞行升降 | E 上升，Q 下降，或用滚轮 | 右侧箭头 |
+| 地点跳转 | 数字 1 到 7，6 为全景，7 为东门 | 底部地点栏 |
+| 东门广场机位 | 8 知行楼、9 艺术楼、0 致远楼 | — |
+| 帮助、全屏、隐藏界面 | H、F、U | 右上角按钮 |
+
+隐藏界面后可以再次按 U，或将鼠标移到右上角显示恢复按钮。步行使用简化碰撞体，避开楼栋、树干、湖水和部分设施。切换到步行时会寻找附近能落脚的位置。飞行模式允许穿过建筑。小地图按原图方向绘制，N 约指向图纸右上方。
+
+## 建模依据与取舍
+
+- 使用用户提供的 1080 × 1527 校园规划图，核对[陕西理工大学校友工作处的南校区平面图](https://xyw.snut.edu.cn/xyfw1/mxdt.htm)和[学校地图入口](https://www.snut.edu.cn/xxgk/xxdt.htm)。两份平面图主要布局一致，采用南门、图书馆、天汉湖、明德楼的轴线关系。学校地图入口另有 VR 全景链接。
+- [南校区地点相册](https://map.360.cn/site/detail/e7c3a1963cb2f8be)和[南门实景](https://p0.ssl.qhimgs1.com/t04ba3f4e42893c3b20.jpg)用于判断南门三段式门架、灰色立柱和红色斗拱的比例。
+- 东门采用用户在全景上标定的位置，正对知行楼。按最新的 1967 × 1188 高清图估算拱架、双侧门房、门禁、校名石、广场和楼群比例。采用图中的日常布置，取消早期照片中的灯笼和中国结。两侧楼的遮挡部分、屋面、标牌文字等按可见信息近似补全。
+- 三栋楼的正立面以用户补充的三张照片为依据。知行楼保留两翼拱窗、中央幕墙和红色横幅，艺术楼采用带竖排楼名的塔楼和弧形侧翼，致远楼采用坡屋顶、玻璃塔和低层门厅。楼体进深、背面、部分标语及绿化位置为估算。
+- [图书馆实景](https://www.dianping.com/shop/130198102)用于观察浅色高层、深色裙楼和入口柱廊。[明德楼及湖岸正面](https://p2.ssl.qhimgs1.com/t01c306611b5eef9912.jpg)、[湖区侧面](https://m.sohu.com/a/317628907_99901821)和[湖岸楼阁](https://p2.ssl.qhimgs1.com/t04f3bbc91be2f755d8.jpg)用于建模楼阁、屋檐、平台和教学楼。照片仅用于观察，未打包进网页。
+- 原图横向对应世界 X 轴，纵向对应 Z 轴，高度使用 Y 轴。以田径场外轮廓为参照，1 场景单位大约对应 0.75 至 0.8 米。平面位置按图人工标定，立面、层高、湖岸和道路宽度按照片与可通行空间估算，不能用于实际测量或导航。
+- 本版以室外场景为主。次要教学楼、家属区和宿舍使用通用立面。校外街区、远山、植被、车辆与街道设施是示意布景。没有楼内空间、可驾驶载具、人物或任务系统。
+- 东门实景材质来自 Poly Haven 的 [Granite Tile](https://polyhaven.com/a/granite_tile)、[Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02)、[Asphalt 02](https://polyhaven.com/a/asphalt_02) 与 [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)，采用 [CC0](https://polyhaven.com/license)。资源均在本地，运行时不连接素材网站。
+
+## Blender 与网页模型
+
+[东门工程](models/east.blend) 和 [GLB](models/east.glb) 包含九组几何。校名笔画根据近景照片手工描绘、透视校正并加厚，石面倾角和笔画深度按视觉估算。Blender 使用米制，地图每单位按 0.78 米换算，原点为校名石中央地面，+Y 指向知行楼。加载 GLB 时反向换算以兼容原校园坐标。窗框、街道设施、分道栏、车辆、绿化和扫描纹理在 Three.js 中装配，完整画面以网页为准。
+
+建模脚本同时生成 [入口地面遮光图](src/east/maps/gate_ao.png)。以中轴线为界，按拱门、门房和校名石位置采样半边广场，在网页里镜像使用。改动入口几何后需同步重算。该图仅描述静态天空遮挡，方向光投影和接触阴影仍由 Three.js 渲染。
+
+若修改工程，导出 GLB 时启用应用修改器，保留原点、材质名和 UV。若改动模型轮廓，需同步更新 src/east-gate.js 的碰撞体。下列命令**会用生成脚本覆盖**两份模型文件，仅用于从脚本重建，运行前请另存手工修改。
+
+```powershell
+& 'G:/software/Blender5.2/blender.exe' --background --factory-startup --python-exit-code 1 --python models/build_east.py
+npm run build
+```
+
+## 继续开发
+
+项目已包含 [车辆 GLB](models/east-car.glb) 和 [树木 GLB](models/east-tree.glb)，运行时无需原始 Blender 文件。若要重新导出，以下命令从同一目录读取 car.blend 与 tree.blend，仅覆盖两份派生 GLB。脚本使用这两份源文件的对象名和材质槽，其他素材需要另行匹配。
+
+```powershell
+& 'G:/software/Blender5.2/blender.exe' --background --factory-startup --disable-autoexec --python-exit-code 1 --python models/build_street.py -- 'H:/素材/blender/car'
+npm run build
+```
+
+使用 Node.js 22.12+ 或 24，先运行 `npm ci` 安装锁定的依赖。当前工作区已安装。
+
+- `npm run dev` 启动本地 Vite 服务。
+- `npm run build` 生成可部署的 dist 目录和独立文件 dist/campus.html。
+- `npm test` 重新构建并用本机 Chrome 离线检查画面与交互，截图输出到 preview。需要已安装 Chrome。模拟触控测试覆盖界面与切换功能，未测试手机硬件性能。
+- `node verify-east.mjs` 在构建后用本地 HTTP 预览检查部署版，记录东门向前飞行时的 60 帧浏览器回调间隔，结果写入 [benchmark.json](preview/benchmark.json)。两个视口都使用桌面 GPU，不能据此推算手机帧率。
+- 仅检查电脑端时，构建后依次执行 `node check.mjs --desktop` 和 `node verify-east.mjs --desktop`，测量结果在 [benchmark-desktop.json](preview/benchmark-desktop.json)。
+- `node verify-east.mjs --1080p` 在 1920 × 1080 采样东门向前飞行的 300 次浏览器帧回调，结果见 [benchmark-1080p.json](preview/benchmark-1080p.json)。此短测只覆盖这一路段，帧回调频率会受浏览器和显示环境影响。
+- `node compare-east.mjs --green` 检查近景草叶的距离切换、画质切换、静止机位的树冠风动与减少动态效果设置，并拍摄植被对比图。加 `--before` 会覆盖原始截图。东门飞行短测分别记录在[改动前](preview/green-old-benchmark.json)和[改动后](preview/green-new-benchmark.json)。
+- `node compare-east.mjs --street` 以 1920 × 1080 沿艺术楼旁车道从 X=880 移至 X=810，采样 240 次帧回调，随后在减少动态效果模式下拍摄七个固定机位，检查三条入口路线、车辆与树木碰撞及离线对比页面。加 `--before` 会覆盖基准图和基准数据。车道短测见[改动前](preview/street-old-benchmark.json)和[改动后](preview/street-new-benchmark.json)，这条路线与东门飞行短测不同。
+- `node verify-halls.mjs` 离线打开单文件，用 8、9、0 检查三栋楼的名称和机位，并以参考照片的尺寸输出截图。
+- `node compare-east.mjs --gate` 验证四条人行通道的双向开闭及碰撞，拍摄闸机近景和七个固定视角，并离线检查对比页面。仅在需要重新设定基准时追加 `--before`，该参数会覆盖本轮精修前的截图。
+- `node compare-east.mjs` 检查车辆与树干的碰撞位置、三栋楼的入口路线和台阶高度，从本地源码按七个固定机位截图，并离线检查对比页面。`--pools` 单独验证水池范围并截图。仅在需要重设本轮对照截图时使用 `--assets-before` 参数。更早的 `before-*.jpg` 对照图单独保留。
+
+| 文件 | 用途 |
+| --- | --- |
+| src/main.js | 相机、步行碰撞、十个预设点、触控及键盘 |
+| src/world.js | 实例批处理、光照、天空、阴影、程序化纹理工具 |
+| src/ground.js | 校园路网、运动场、湖岸边界与小地图底图 |
+| src/architecture.js | 南门、图书馆、明德楼及各区建筑 |
+| models/build_east.py | 生成东门、知行楼、艺术楼和致远楼的 Blender 工程与网页 GLB |
+| src/east/layout.js | 两侧楼入口位置及绿地边界 |
+| models/build_street.py | 从用户素材生成车辆、树木 GLB |
+| src/east/street.js | 车辆与树木的实例化、材质和停车碰撞 |
+| src/east/trees.js | 草坪、近景草叶、绿篱和树池座椅 |
+| src/east/wind.js | 树干、枝叶与低矮植被的风动和广场局部树影 |
+| src/east-gate.js | 门禁、通道、台阶高度、碰撞与广场设施 |
+| src/east/pedestrian.js | 人行摆闸、终端屏幕、指示灯、通行感应及开闭动画 |
+| src/east/facades.js | 重复窗格、空调、幕墙和标牌 |
+| src/east/glass.js 和 src/east/interior.js | 广场环境反射、玻璃门与窗后室内视差 |
+| src/east/roads.js | 广场两侧车道、排水沟、停车线和沥青磨损 |
+| src/east/materials.js | GLB 载入、PBR 贴图、HDR 天空和远景切换 |
+| src/lakeside.js | 湖面反射、喷泉、楼阁和栈桥 |
+| src/landscape.js | 树木、绿化、街道设施、运动场细节和车辆 |
+| vite.config.js | 部署构建与单文件打包 |
+| check.mjs | Chrome 离线交互测试与截图 |
+

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#263f46">
+<title>陕西理工大学 · 南校区漫游</title><link rel="stylesheet" href="./src/style.css"><link rel="icon" href="data:,">
+</head><body>
+<div id="loading">正在载入南校区…</div>
+<canvas id="world"></canvas>
+<div id="hud">
+<div id="lookHint" role="status"></div>
+<header><div class="brand">
+<svg class="logo" viewBox="0 0 56 42" fill="currentColor"><path d="M7 4h42l-2 4H9zM11 10h34v4H11zM0 15h10v4H2zM46 15h10l-2 4h-8zM3 21h6v15H3zM47 21h6v15h-6zM11 16h10l-2 5h-6zM35 16h10l-2 5h-6zM13 23h6v13h-6zM37 23h6v13h-6zM23 16h10v2H23zM0 38h56v2H0z"/></svg>
+<div><h1>陕西理工大学</h1><small>南校区 <i></i> 校园漫游</small></div></div>
+<div class="tools pane"><button id="guide" title="操作说明 (H)" aria-label="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.3 2.2C12 12.4 12 12.7 12 14m0 3h.01"/></svg></button><button id="clean" title="隐藏界面 (U)" aria-label="隐藏界面"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="full" title="全屏 (F)" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button></div>
+</header>
+<div id="loc"><div class="radar"><canvas width="320" height="320" id="map"></canvas></div>
+<span id="name">天汉湖</span></div>
+<nav class="pane" aria-label="快速前往"></nav>
+<div class="mode"><button id="fly" class="pane"><svg viewBox="0 0 24 24"><path d="m2 10 20-7-7 19-3-9-10-3Zm10 3L22 3"/></svg><span>飞行</span><kbd>V</kbd></button></div>
+<div class="stick"><b></b></div><div class="lift"><button>↑</button><button>↓</button></div>
+</div>
+<button id="restore" class="pane" aria-label="显示界面">显示界面</button>
+<dialog><div class="title">漫游操作<button id="close">×</button></div>
+<section><p>拖动鼠标 / 单指滑动 <span>环顾四周</span></p><p>双击画面 / Esc <span>锁定 / 释放鼠标</span></p><p>W / S <span>前进 / 后退</span></p><p>A / D <span>向左 / 向右平移</span></p><p>按住 Shift <span>加速，松开恢复</span></p><p>V <span>切换步行与飞行</span></p><p>Q / E 或滚轮 <span>下降 / 上升</span></p><p>1 – 7 <span>切换地点</span></p><p>U · F · H <span>隐藏界面 · 全屏 · 帮助</span></p></section>
+<label class="quality">画面质量<select id="quality"><option value="auto">自动</option><option value="high">高清</option><option value="low">流畅</option></select></label>
+<footer>按 7 回到东门，按 V 落地。面向校园，按 8 看正前方的知行楼，9 看右侧艺术楼，0 看左侧致远楼。</footer></dialog>
+<script type="module" src="./src/main.js"></script></body></html>
+

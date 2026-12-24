@@ -1,0 +1,36 @@
+{
+  "browser": "158.0.8127.37",
+  "frames": 60,
+  "results": [
+    {
+      "mode": "desktop",
+      "viewport": [
+        1440,
+        900
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderSize": [
+        1440,
+        900
+      ],
+      "fps": 100.5,
+      "medianFrameMs": 7,
+      "p95FrameMs": 13.9
+    },
+    {
+      "mode": "mobile emulation",
+      "viewport": [
+        390,
+        830
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderSize": [
+        468,
+        996
+      ],
+      "fps": 144,
+      "medianFrameMs": 6.9,
+      "p95FrameMs": 7.1
+    }
+  ]
+}
