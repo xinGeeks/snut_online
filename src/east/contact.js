@@ -67,13 +67,11 @@ const composite=depth+`
         weights+=w;
       }
       float ao=sum/weights;
-      color*=exp(-vec3(1.65,1.56,1.44)*strength*ao);
+      color*=exp(-vec3(1.85,1.72,1.58)*strength*ao);
     }
-    // Gentle shadow contrast, retaining detail in pale masonry and the sky.
-    vec3 graded=pow(color,vec3(1.075,1.085,1.09))*vec3(1.12,1.095,1.065);
-    graded-=.48*max(graded-.78,vec3(0.));
-    color=mix(color,graded,strength);
+    // The beauty target stays linear; tone map and encode here.
     gl_FragColor=vec4(color,1.);
+    #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
 export function contactPass(renderer){
@@ -99,11 +97,7 @@ export function contactPass(renderer){
     uniforms.scale.value.set(2/proj[0],2/proj[5])
     uniforms.strength.value=strength
     renderer.setRenderTarget(beauty)
-    // Three blends fog in linear light on render targets, unlike the canvas.
-    const density=scene.fog.density
-    scene.fog.density*=.61
     renderer.render(scene,camera)
-    scene.fog.density=density
     renderer.setRenderTarget(shade)
     ao.render(renderer)
     renderer.setRenderTarget(null)

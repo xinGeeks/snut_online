@@ -91,8 +91,9 @@ const shader={
       color+=vec3(.058,.089,.10)*smoothstep(.34,.68,a+b+c*.6)*sunlit*detail;
       color*=.58+.42*smoothstep(.0,.46,rim);
       gl_FragColor=vec4(color,1.);
-      #include <colorspace_fragment>
       #include <fog_fragment>
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
     }`
 }
 

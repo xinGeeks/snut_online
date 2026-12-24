@@ -32,6 +32,7 @@ export function pond(){
         vec3 c=mix(vec3(.016,.177,.156),mirror,clamp(.66-f*.52,.24,.79));
         c+=vec3(.054,.092,.08)*(a-.55)+.67*smoothstep(1.31,1.58,a);
         gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   }
@@ -126,4 +127,3 @@ function tower(x,z,open,s=1){
   cyl(x,top*s,z,.19*s,3.25*s,0x3a4143)
   orb(x,(top+1.14)*s,z,.3*s,.42*s,.3*s,gold)
 }
-

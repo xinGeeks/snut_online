@@ -3,6 +3,7 @@ import {mesh,instance,box,block,orb,cyl,rod,paint,shade,label,pi,pick,rnd,V} fro
 import {slab} from './architecture.js'
 import {lake,courts} from './ground.js'
 import {streetTree,streetModels} from './east/street.js'
+import {placeVolume} from './logic/places.js'
 
 const leafTexture=paint(256,256,(c)=>{
   for(let i=0;i<1460;i++){
@@ -196,6 +197,7 @@ export function sports(){
   mesh(g,marking,0,0,0,false)
   slab(206,718,62,111,3,5,0,true)
   label('体育馆',206,15,776,16,4)
+  placeVolume('体育馆',172,0,660,240,18,778)
   for(let i=0;i<11;i++)box(264-i*1.25,.42+i*.53,634,1.4,.78+i*.99,151,i%3?0x427e99:0xb3becc,.105)
   block(258,634,17,151,.105,true)
   for(let j=-3;j<=3;j++){
@@ -275,4 +277,3 @@ export function streets(){
   }
   block(319,1283,320,1);block(744,1283,368,1)
 }
-

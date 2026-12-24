@@ -5,6 +5,7 @@ import {scene,mesh,pi,sun} from '../world.js'
 import {glaze} from './glass.js'
 import {plazaShade} from './wind.js'
 import {courtyardRoads} from './roads.js'
+import {placeBox} from '../logic/places.js'
 import eastAsset from '../../models/east.glb?url'
 import skyMask from './maps/gate_ao.png?url'
 import skyAsset from './maps/kloofendal_48d_partly_cloudy_puresky_hdri.hdr?url'
@@ -23,7 +24,7 @@ async function finish(asset,low){
     const texture=await loader.loadAsync(files['./maps/'+asset+'_'+key+'.jpg'])
     texture.wrapS=texture.wrapT=T.RepeatWrapping
     texture.colorSpace=key==='Diffuse'?T.SRGBColorSpace:T.NoColorSpace
-    texture.anisotropy=low?2:6
+    texture.anisotropy=low?2:16
     if(low){
       const c=document.createElement('canvas');c.width=c.height=512
       c.getContext('2d').drawImage(texture.image,0,0,512,512)
@@ -186,6 +187,17 @@ export async function loadEast(renderer,low){
     if(m.name==='Glass'||m.name==='Canopy')glaze(m,'block')
   })
   scene.add(root);campus=root
+  // The GLB groups map directly to the three hero halls. Their geometry gives
+  // accurate world-space hover volumes without hand-written coordinates.
+  root.updateMatrixWorld(true)
+  const names={'04':'知行楼','06':'艺术楼','07':'致远楼'}
+  const gateBox=new T.Box3()
+  for(const object of root.children){
+    const code=object.name.slice(0,2)
+    if(names[code])placeBox(names[code],new T.Box3().setFromObject(object))
+    if(code==='02'||code==='03')gateBox.expandByObject(object)
+  }
+  placeBox('东门',gateBox)
   proxy=new T.Group()
   const wall=new T.MeshLambertMaterial({color:0xcdcac5})
   const roof=new T.MeshLambertMaterial({color:0x53656d})
@@ -338,6 +350,3 @@ export function eastVisibility(eye){
   eastDetails.visible=campus.visible&&(dist<(grade?400:253)||eye.y>100)
   sky.material.uniforms.hdriGain.value=1-T.MathUtils.smoothstep(dist,155,385)
 }
-
-
-

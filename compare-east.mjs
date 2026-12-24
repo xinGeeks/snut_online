@@ -128,9 +128,9 @@ const server=await createServer({server:{host:'127.0.0.1',port:5297,hmr:false},p
         setFlight(name!=='access')
         eye.set(...pos)
         camera.lookAt(...target)
-        yaw=camera.rotation.y
-        pitch=camera.rotation.x+(name==='reference'?.092:0)
-        dirty=true
+        state.yaw=camera.rotation.y
+        state.pitch=camera.rotation.x+(name==='reference'?.092:0)
+        state.dirty=true
       }`
   }
 }]})

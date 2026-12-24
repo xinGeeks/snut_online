@@ -90,11 +90,17 @@ export function label(text,x,y,z,w,h,color='#d53620',angle=0,font='KaiTi',bg='')
   panel(labels.get(key),x,y,z,w,h,angle)
 }
 
-export const sun=new T.DirectionalLight(0xffefd7,3.12)
+// Daylight is tone mapped once at output (see main.js and east/contact.js).
+// Keep the sun clearly stronger than the sky fill so corners and undersides read.
+export const sun=new T.DirectionalLight(0xfff1dc,3.35)
+// One direction for both the close and wide shadow fitting. The more oblique
+// azimuth puts modelling light on the east-gate facades instead of raking
+// almost straight toward the camera.
+const sunDirection=new T.Vector3(.388,.569,.724).normalize()
 export function environment(renderer){
   scene.background=new T.Color(0xcce3f3)
-  scene.fog=new T.FogExp2(0xcadfeb,.00225)
-  scene.add(new T.HemisphereLight(0xc3ddff,0xe3dcd7,1.29),sun,sun.target)
+  scene.fog=new T.FogExp2(0xd4e3f0,.0011)
+  scene.add(new T.HemisphereLight(0xbcd8ff,0xd8cbc0,.82),sun,sun.target)
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate=false
@@ -139,6 +145,7 @@ export function environment(renderer){
           c=mix(c,skyColor,hdriGain*.89);
         }
         gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   })
@@ -173,6 +180,7 @@ export function environment(renderer){
           vec3 valley=vec3(.654,.745,.825);
           vec3 crest=mix(vec3(.34,.465,.575),vec3(.519,.612,.739),layer);
           gl_FragColor=vec4(mix(valley,crest,haze),1.);
+          #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`
     })
@@ -189,7 +197,6 @@ export function updateShadow(renderer,x,z,wide){
   Object.assign(cam,{left:-size,right:size,bottom:-size,top:size,near:1,far:1500})
   cam.updateProjectionMatrix()
   sun.target.position.set(x,0,z)
-  sun.position.set(x+(east?373:305),500,z+(east?526:420))
+  sun.position.copy(sun.target.position).addScaledVector(sunDirection,800)
   renderer.shadowMap.needsUpdate=true
 }
-

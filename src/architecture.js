@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {box,boulder,block,mesh,paint,panel,cyl,rod,label,shade,orb,pi,pick,rnd,V} from './world.js'
+import {placeVolume} from './logic/places.js'
+import {referenceBlocks} from './data/reference-layout.js'
 const tile=0x385769, edge=0xede5d3, glass=0x294353, granite=0x565962
 const wallColors=['#dddccf','#e9e3d7','#d4c6ad','#a58672','#75767a','#b9bfbb','#e4e4da','#b9c1c4']
 const facades=wallColors.map((color,id)=>{
@@ -127,6 +129,7 @@ export function library(){
   for(let i=0;i<3;i++)cyl(520,.24+i*.42,1207,8-i*1.5,.52,i===2?0x464244:0xaca497)
   boulderStone()
   block(520,1207,12,7)
+  placeVolume('图书馆',424,0,1137,616,56,1195)
 }
 function boulderStone(){
   const g=new T.IcosahedronGeometry(1,3)
@@ -171,6 +174,7 @@ export function mingde(){
     for(let j=0;j<4;j++)box(518+s*76,4.5+j*4.4,935,15,.42,43,edge)
     for(let j=0;j<5;j++)cyl(518+s*76,9,919+j*9,.54,18,edge)
   }
+  placeVolume('明德楼',410,0,879,626,40,933)
 }
 export function gate(){
   const stone=0xa49d90,red=0xaf281d
@@ -221,25 +225,19 @@ export function gate(){
     label(s>0?'陕西理工大学':'笃学  砺志',520,21,z+s*1.64,15.4,2.64,'#171c23',s>0?0:pi)
   }
   for(let j=-7;j<=7;j++)box(520+j*2.52,20.4,1275.5,1.15,2.45,9,edge)
+  placeVolume('南门',476,0,1269,564,30,1288)
 }
 export function districts(){
-  const blocks=[
-    [245,889,134,21,5,1],[201,917,46,43,5,1],[236,948,112,20,4,1],
-    [233,1004,109,23,6,2],[200,1070,41,116,6,2],[215,1135,74,23,6,2],
-    [199,1225,36,81,5,5],[244,1254,68,32,6,5],[324,1254,88,34,6,5],
-    [829,933,84,81,4,2],[848,870,116,19,6,3],[851,1012,98,27,7,3],
-    [856,1197,98,54,7,1],[824,1244,151,25,6,3],
-    [716,793,94,61,4,5],[837,765,122,26,6,3],[859,691,79,25,6,3,.1],
-    [770,701,88,25,7,2,.17],[765,671,81,22,4,2,.17],[758,641,80,20,4,2,.17],
-    [675,692,38,85,6,2,.15],[860,646,75,26,3,0,.09],
-    [809,459,53,31,4,2,.16],[784,410,113,35,5,2,.19],
-    [671,481,72,60,6,5,.19],[587,575,45,21,4,0,.17],
-    [530,450,102,27,4,0,.13],[651,371,124,32,5,6,.18],[655,325,137,18,6,1,.2],
-    [611,714,47,18,5,5,.16],[628,772,48,17,6,5],[630,804,50,16,6,5]
-  ]
-  for(const [x,z,w,d,f,id,a] of blocks)slab(x,z,w,d,f,id,a,id!==3)
-  for(const z of [904,952,1052,1100])slab(722,z,78,24,7,3,0,true)
-  for(let j=0;j<8;j++)slab(481+j*11.32,552+j*36.5,102-j*5.5,18,j===0?7:j<6?6:4,2,.21,true)
+  // Campus massing traced from the supplied reference map. The hand-built
+  // hero halls, library and Mingde complex are not repeated here.
+  for(const [x,z,w,d,f,id,a,name] of referenceBlocks){
+    slab(x,z,w,d,f,id,a,id!==3)
+    if(name){
+      const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a))
+      const hw=(w*c+d*s)/2,hd=(w*s+d*c)/2
+      placeVolume(name,x-hw,0,z-hd,x+hw,f*4.4+3,z+hd)
+    }
+  }
   // Simplified surrounding blocks keep the horizon populated at street level.
   for(let i=0;i<16;i++){
     for(const side of [-1,1]){
@@ -253,4 +251,3 @@ export function districts(){
     }
   }
 }
-
