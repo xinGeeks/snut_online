@@ -1,12 +1,13 @@
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {pools} from '../data/spatial.js'
 import {scene,V} from '../world.js'
 
 // Metres in the GLB have already been converted back to map units.
 // These are the four coping centre lines in build_east.py, with a narrow
 // overlap under the stone lip so no seam opens at a grazing angle.
-const near=124.8,far=141.2,inner=9.15,outer=34.4,inset=.18
+const {near,far,inner,outer,inset}=pools
 const depth=far-near-2*inset,width=outer-inner-2*inset
 const offset=(inner+outer)/2
 const waterLevel=.623

@@ -1,0 +1,58 @@
+[
+  {
+    "name": "track",
+    "frames": 12,
+    "ms": 4.66,
+    "calls": 395,
+    "triangles": 1074856,
+    "patches": 32
+  },
+  {
+    "name": "east",
+    "frames": 12,
+    "ms": 12.19,
+    "calls": 310,
+    "triangles": 5652383,
+    "patches": 99
+  },
+  {
+    "name": "lake",
+    "frames": 12,
+    "ms": 2.35,
+    "calls": 380,
+    "triangles": 1064872,
+    "patches": 10
+  },
+  {
+    "name": "garden",
+    "frames": 12,
+    "ms": 0.84,
+    "calls": 99,
+    "triangles": 468428,
+    "patches": 98
+  },
+  {
+    "name": "north",
+    "frames": 12,
+    "ms": 1.11,
+    "calls": 156,
+    "triangles": 516607,
+    "patches": 75
+  },
+  {
+    "name": "meadow",
+    "frames": 12,
+    "ms": 1.22,
+    "calls": 110,
+    "triangles": 1427580,
+    "patches": 230
+  },
+  {
+    "name": "aerial",
+    "frames": 12,
+    "ms": 3.35,
+    "calls": 382,
+    "triangles": 5113202,
+    "patches": 0
+  }
+]

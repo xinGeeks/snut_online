@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>南校区 · 建筑实景对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#153836;font:15px/1.55 system-ui,'Microsoft YaHei',sans-serif}
+main{max-width:1800px;margin:auto;padding:25px 3.5vw}header,.controls,footer,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;line-height:1.4;margin:0 0 3px}header a{margin-left:auto;text-decoration:none;background:#16594e;color:#fff;padding:10px 18px;border-radius:7px}
+button,select{padding:8px 13px;border:1px solid #c5d3cd;background:white;color:inherit;border-radius:6px;cursor:pointer;font:inherit}
+button:hover,select:hover{border-color:#28776c}button[aria-pressed=true]{background:#d3e9df;border-color:#358273}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+figure{margin:0;min-width:0;background:#10292c;border-radius:10px;overflow:hidden}
+figcaption{padding:10px 15px;color:#ecf2ef;font-size:14px}img{width:100%;height:clamp(300px,36vw,64vh);object-fit:contain;display:block;cursor:zoom-in;background:#142022}
+small{color:#6a7d77}nav{padding:20px 0 4px;border-top:1px solid #cedbd6;margin-top:17px}
+.controls{margin-left:auto}#info{font-size:16px;color:#2b514d}footer{margin-top:12px}#count{font-variant-numeric:tabular-nums}
+dialog{padding:0;border:0;background:transparent;max-width:97vw;max-height:98vh}dialog::backdrop{background:#061114ea}
+dialog img{width:96vw;height:93vh;cursor:zoom-out;background:none}#note{font-size:13px;color:#526561}
+@media(max-width:1080px){.controls{margin-left:0}section{grid-template-columns:1fr}img{height:clamp(240px,46vw,42vh)}}
+</style>
+<main>
+<header><div><h1>南校区 · 建筑实景对照</h1><small>19 张选图　 /　 23 个渲染角度　 /　 14 组同机位对比</small></div><a href="../dist/campus.html">进入校园 ↗</a></header>
+<nav><button id="prev" aria-label="上一张">←</button><select id="pick" aria-label="选取建筑"></select><button id="next" aria-label="下一张">→</button><span id="count"></span>
+<div class="controls"><button id="real">实景与模型</button><button id="old">改造前后</button></div></nav>
+<section>
+<figure><figcaption id="left"></figcaption><img id="a" alt="参考图"></figure>
+<figure><figcaption id="right"></figcaption><img id="b" alt="模型渲染"></figure>
+</section>
+<div id="info"></div>
+<footer><small id="note">实景与模型的焦距和取景有差异。点图放大，使用左右键切换楼栋。</small></footer>
+</main>
+<dialog><img alt="查看大图" id="zoom"></dialog>
+<script>
+const rows=[
+  ["A01","博文楼 · 正门","photos/bwt","bowen","bowen","灰砖、三组门窗、白色竖框和雨棚。背面入口沿用相似构造。"],
+  ["A02","明德楼 · 入口与连廊","photos/n18167_4.jpg","mingde-square","mingde","明德楼主入口、院内旗台和两翼的开放连廊。"],
+  ["A03","知行楼 · 东门中轴","photos/n54091_0.jpg","axis","zhixing","保留东门原有拱架，调整知行楼中央幕墙、楼名与入口平台。"],
+  ["A04","图书馆 · 临湖一侧","photos/n12899_3.jpg","library","library","临湖面补入深灰色裙房、入口玻璃和两端高出屋面的塔体。"],
+  ["A05","博学楼 · 庭院航拍","photos/tour.jpg","boxue","boxue","参考旧全景调整两翼、后部楼层、半圆门厅和院内停车。"],
+  ["A06","博学楼候选 · 1 号教学楼","photos/n22521_4.jpg","boxue-end","boxue-entrance","按 1 号教学楼和半圆门厅的形状推定为博学楼，设置端墙气孔、深色墙脚和标牌。"],
+  ["A07","9A 教学楼 · 转角","photos/n22521_0.jpg","9a-end","9a","根据地图的相对位置，将 9A 标识置于明德楼东侧教学楼翼。"],
+  ["A08","明德楼 · 临湖全貌","photos/r88.jpg","mingde-full","mingde-full","保留临湖楼群轮廓，调整主楼、裙楼、两侧翼楼的开窗和屋顶。"],
+  ["A09","明德楼候选 · 长立面","photos/n18166_7.jpg","9a","9a","参考明德楼长立面的白色横窗和灰色分层，照片所在楼翼待核对。"],
+  ["A10","知行楼 · 台阶与广场","photos/r33.jpg","zhixing-stairs","zhixing-stairs","基于东门已有模型，补平台边缘、支撑和玻璃细节，保留原有阶梯和水池。"],
+  ["A11","图书馆 · 正门近照","01.jpg","library-door","library-entry","正门增加楼名支架、柱廊细节，缩小入口前的景石。"],
+  ["A12","图书馆候选 · 楼端","photos/n22521_5.jpg","library-end","library","按图书馆楼端推定，增加窄竖窗、错层檐口与侧墙。"],
+  ["B02","天汉湖畔 · 折角高楼","photos/n18167_17.jpg","towers","towers","折角高层暂置于图书馆东侧，楼名、层数与位置均待实地确认。"],
+  ["B03","高层楼群 · 近景","photos/n22521_3.jpg","tower-close","towers","灰褐墙面、竖向窗带和外机布置用作折角高层的外观参考，无法确认是否同楼。"],
+  ["B04","庭院旁的白色楼群","photos/n17209_4.jpg","dorms","dorms","白色宿舍群形态用于 7 至 10 号楼，照片本身未能确认具体楼号。"],
+  ["B06","白色楼体 · 楼端","photos/n22521_14.jpg","dorms","dorms","参考蓝色竖线、楼端窄窗和外墙面砖，应用于宿舍区。"],
+  ["C01","南门 · 牌楼与图书馆","photos/n54081_0.jpg","south","south","细化南门石梁、檐板、门房和后方图书馆的层次。"],
+  ["C02","天汉湖 · 建筑群全景","photos/r72.jpg","lake-plan","mingde-full","从湖上方核对明德楼两翼、亭阁与湖岸的关系。"],
+  ["C03","田径场 · 主席台候选","photos/r50.jpg","stand-wide","stand","参考旧照片重新制作阶梯、分区座席、中央主席台和钢桁架顶棚。现状待核对。"]
+]
+const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
+let before=false
+for(const [id,title] of rows)$('pick').add(new Option(id+'  '+title,id))
+function render(){
+ const n=$('pick').selectedIndex
+ const [id,title,photo,view,match,note]=rows[n]
+ $('count').textContent=(n+1)+' / '+rows.length
+ $('real').setAttribute('aria-pressed',!before)
+ $('old').setAttribute('aria-pressed',before)
+ $('left').textContent=before?'改造前  /  '+title:'选图 '+id+'  /  '+title
+ $('right').textContent=before?'改造后  /  相同机位':'Three.js  /  '+title
+ $('a').src=before?'../.research/photo-check/old-'+match+'.jpg':'../.research/'+photo
+ $('b').src='photo-models/'+(before?match:view)+'.jpg'
+ $('info').textContent=note
+ $('note').textContent=(before?'两图取自相同场景坐标和视角，部分参考图共用一个对比机位。':'实景与模型的焦距和取景有差异。')+'点图放大，使用左右键切换楼栋。'
+}
+function step(i){$('pick').selectedIndex=($('pick').selectedIndex+i+rows.length)%rows.length;render()}
+$('pick').onchange=render
+$('prev').onclick=()=>step(-1)
+$('next').onclick=()=>step(1)
+$('real').onclick=()=>{before=false;render()}
+$('old').onclick=()=>{before=true;render()}
+for(const key of ['a','b'])$(key).onclick=()=>{$('zoom').src=$(key).src;dialog.showModal()}
+dialog.onclick=()=>dialog.close()
+document.onkeydown=e=>{
+ if(dialog.open||e.target===$('pick'))return
+ if(e.key==='ArrowLeft')step(-1)
+ if(e.key==='ArrowRight')step(1)
+}
+if(rows.some(r=>r[0]===location.hash.slice(1)))$('pick').value=location.hash.slice(1)
+render()
+</script>
+</html>

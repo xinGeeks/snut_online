@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {box,block,scene,mesh,cyl,rod,boulder,pi,pick,rnd,V,orb} from './world.js'
+import {decks,pavilions,pavilionSize} from './data/spatial.js'
 import {lake} from './ground.js'
 import {hip} from './architecture.js'
 let water,falls,mirror
@@ -47,8 +48,9 @@ export function pond(){
       rod(a,a.clone().add(V(rnd(-.4,.4),rnd(.45,1.5),rnd(-.45,.45))),.075,0x8b9c46)
     }
   }
-  tower(518,1031,false);tower(596,1050,true);tower(626,1057,true,.53)
-  deck(596,1036,5,25);deck(611,1051,19,4);deck(620,1054,5,11);deck(632,1057,17,4)
+  tower(518,1031,false)
+  for(const [x,z,s] of pavilions)tower(x,z,true,s)
+  for(const parts of decks)deck(...parts)
   for(let j=-2;j<=2;j++)box(516+j*3,.34,1096,2.92,.55,17,0xbcb39e)
   for(let j=0;j<4;j++)box(517,.46+j*.17,1089+j*.7,26,.22,.76,0xdaceb2)
   const drops=new Float32Array(2100*3)
@@ -83,7 +85,7 @@ function deck(x,z,w,d){
 }
 function tower(x,z,open,s=1){
   const red=0x833120,wood=0x482722,slate=0x293948,gold=0xd9a155
-  const base=open?21:14
+  const base=open?pavilionSize:14
   const b=(u,y,v,w,h,d,c,a)=>box(x+u*s,y*s,z+v*s,w*s,h*s,d*s,c,a)
   b(0,.39,0,base,.82,base,0x948e81)
   b(0,.86,0,base-.45,.3,base-.45,0xbcb9aa)

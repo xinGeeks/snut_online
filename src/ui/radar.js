@@ -1,8 +1,26 @@
 // Presentation layer: paints the minimap from a read-only state snapshot.
 // It never changes position, mode or any other game state.
 import {isOverview} from '../logic/state.js'
+import {worldToChart} from '../logic/spatial.js'
 
-export function createRadar(canvas,chart){
+function roadChart(chart,network){
+  const layer=document.createElement('canvas')
+  layer.width=chart.width;layer.height=chart.height
+  const ctx=layer.getContext('2d')
+  ctx.drawImage(chart,0,0)
+  ctx.translate(...worldToChart(0,0))
+  ctx.lineCap='round'
+  for(const [lines,color] of [[network.edges,'#34f1e0'],[network.blocked,'#ff6755']]){
+    ctx.beginPath()
+    for(const {a,b} of lines){ctx.moveTo(...a);ctx.lineTo(...b)}
+    ctx.strokeStyle='#102930';ctx.lineWidth=4.8;ctx.stroke()
+    ctx.strokeStyle=color;ctx.lineWidth=2.7;ctx.stroke()
+  }
+  return layer
+}
+
+export function createRadar(canvas,chart,roadNetwork){
+  let roads
   const c=canvas.getContext('2d'),w=320
   function draw(state){
     const atOverview=isOverview(state)
@@ -10,7 +28,9 @@ export function createRadar(canvas,chart){
     const heading=atOverview?state.person.yaw:state.yaw
     const l=Math.max(236,at.y*2.6)
     c.fillStyle='#5b724a';c.fillRect(0,0,w,w)
-    c.drawImage(chart,at.x+105-l/2,at.z-133-l/2,l,l,0,0,w,w)
+    const [u,v]=worldToChart(at.x,at.z)
+    if(state.showRoads&&!roads)roads=roadChart(chart,roadNetwork())
+    c.drawImage(state.showRoads?roads:chart,u-l/2,v-l/2,l,l,0,0,w,w)
     c.save();c.translate(160,160);c.rotate(-heading)
     const g=c.createLinearGradient(0,0,0,-130)
     g.addColorStop(0,'#ffffffb8');g.addColorStop(1,'#ffffff00')

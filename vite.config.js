@@ -12,7 +12,7 @@ export default defineConfig({
       const files=Object.values(bundle)
       let script=files.find(f=>f.type==='chunk'&&f.isEntry).code
       // Web builds use cacheable asset URLs. Only the offline copy embeds them.
-      const mime={'.glb':'model/gltf-binary','.hdr':'application/octet-stream','.jpg':'image/jpeg','.png':'image/png'}
+      const mime={'.glb':'model/gltf-binary','.hdr':'application/octet-stream','.bin':'application/octet-stream','.jpg':'image/jpeg','.png':'image/png'}
       for(const f of files){
         const type=mime[extname(f.fileName)]
         if(!type)continue

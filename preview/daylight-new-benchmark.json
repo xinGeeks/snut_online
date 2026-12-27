@@ -1,0 +1,10 @@
+{
+  "frames": 240,
+  "viewport": [
+    1920,
+    1080
+  ],
+  "fps": 142.2,
+  "medianFrameMs": 6.9,
+  "p95FrameMs": 7
+}

@@ -1,11 +1,11 @@
 import * as T from 'three'
+import {metresPerUnit} from '../data/spatial.js'
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const time={value:0},strength={value:0}
 
 export function updateWind(eye,seconds,enabled){
-  const distance=Math.hypot(eye.x-869,eye.y,eye.z-558)
-  strength.value=enabled&&!reduced.matches?1-T.MathUtils.smoothstep(distance,95,155):0
+  strength.value=enabled&&!reduced.matches?1-T.MathUtils.smoothstep(eye.y,15,53):0
   time.value=seconds
   return strength.value>0
 }
@@ -27,12 +27,13 @@ export function sway(s,kind){
   uniforms(s)
   const tree=kind==='leaf'||kind==='wood'
   const motion=tree?`
-    float weight=smoothstep(1.8,14.,position.y);
+    float nearTree=1.-smoothstep(32.,112.,distance(cameraPosition,mvPosition.xyz));
+    float weight=smoothstep(1.8,12.,position.y)*nearTree;
     float bend=gust(mix(instanceMatrix[3].xz,mvPosition.xz,.35))*weight;
     mvPosition.xz+=vec2(.158,.062)*bend;
     ${kind==='leaf'?`
       float flutter=sin(dot(mvPosition.xyz,vec3(2.6,3.4,1.7))-windTime*6.4);
-      mvPosition.xyz+=vec3(.021,.024,-.013)*flutter*(windStrength*.38+abs(bend));
+      mvPosition.xyz+=vec3(.021,.024,-.013)*flutter*(windStrength*.38*nearTree+abs(bend));
     `:''}
   `:`
     mvPosition.xz+=vec2(.11,.046)*gust(mvPosition.xz)*position.y*position.y;
@@ -48,7 +49,7 @@ export function plazaShade(s){
   uniforms(s)
   s.fragmentShader=breeze+s.fragmentShader.replace('#include <lights_fragment_begin>',`
     #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
-      vec2 point=vMapUv*(5.7/.78);
+      vec2 point=vMapUv*(5.7/${metresPerUnit});
       float row=clamp(round((point.x+4.-831.)/13.),0.,4.);
       vec2 trunk=vec2(831.+13.*row,588.);
       vec2 delta=point-trunk;

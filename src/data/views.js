@@ -3,6 +3,7 @@
 // is injected so this module stays free of scene or render dependencies.
 export const OVERVIEW_INDEX=5
 export const EAST_GATE_VIEW_INDEX=6
+export const NORTH_GATE_VIEW_INDEX=10
 export const BASE_QUALITY='auto'
 export const QUALITY_STORAGE_KEY='campus.quality'
 
@@ -18,6 +19,7 @@ export function createViews(east){
     // The last two values are vertical FOV and minimum horizontal FOV.
     ['知行楼',[856,36.6,558],[777,14.9,558],60,60],
     ['艺术楼',[833,21.7,583],[833,8.4,501],56,64],
-    ['致远楼',[841,21,561],[841,10.9,617],53,79]
+    ['致远楼',[841,21,561],[841,10.9,617],53,79],
+    ['北门',[527.4,4.3,380],[536,4.1,413],60,92]
   ]
 }

@@ -1,7 +1,10 @@
+import {lakeResidence,photoSlab,mingdeCourt,libraryDetails} from './photo-facades.js'
 import * as T from 'three'
 import {box,boulder,block,mesh,paint,panel,cyl,rod,label,shade,orb,pi,pick,rnd,V} from './world.js'
 import {placeVolume} from './logic/places.js'
 import {referenceBlocks} from './data/reference-layout.js'
+import {buildWing,finishComplexes} from './complexes.js'
+import {cityBlocks} from './city.js'
 const tile=0x385769, edge=0xede5d3, glass=0x294353, granite=0x565962
 const wallColors=['#dddccf','#e9e3d7','#d4c6ad','#a58672','#75767a','#b9bfbb','#e4e4da','#b9c1c4']
 const facades=wallColors.map((color,id)=>{
@@ -38,10 +41,11 @@ const facades=wallColors.map((color,id)=>{
   vMapUv=uv * floor(vec2(length(instanceMatrix[0].xyz)/3.95,length(instanceMatrix[1].xyz)/4.4)+.5)/8.;`)
   return m
 })
-export function slab(x,z,w,d,f,id=0,angle=0,roof=false,y0=0){
+export function slab(x,z,w,d,f,id=0,angle=0,roof=false,y0=0,name){
   const h=f*4.4,y=y0+h/2
   box(x,y,z,w,h,d,wallColors[id],angle)
-  block(x,z,w,d,angle,true)
+  const b=block(x,z,w,d,angle,true,name)
+  if(name)placeVolume(name,b.minX,y0,b.minZ,b.maxX,y0+h+3,b.maxZ)
   shade(x,z,w*1.7,d*1.9)
   for(let i=0;i<4;i++){
     const a=angle+i*pi/2,l=i%2?d:w,r=(i%2?w:d)/2+.06
@@ -89,7 +93,7 @@ function portico(x,z,w,h,count){
   for(let i=0;i<count;i++){
     const px=x+w*(i/(count-1)-.5)
     cyl(px,h/2,z+2.25,.54,h,edge);cyl(px,.45,z+2.25,.76,.9,granite)
-    box(px,h-.65,z+2.25,1.7,.6,1.7,0x9c3227)
+    box(px,h-.65,z+2.25,1.7,.6,1.7,0xa6a395)
   }
   for(let i=-5;i<=5;i++){
     box(x+i*1.7,2.96,z-1.98,1.62,3.71,.13,i%2?0x496779:0x324856)
@@ -101,11 +105,13 @@ function portico(x,z,w,h,count){
   block(x,z-1,w,4)
 }
 export function library(){
-  slab(520,1163,112,32,11,1,0,true)
-  slab(520,1179,160,16,3,4)
+  libraryDetails()
+  photoSlab(520,1163,112,32,11,'library','图书馆')
+  hip(520,49.19,1163,114,34,2.14,0x365971)
+  photoSlab(520,1179,160,16,3,'granite','图书馆')
   for(const s of [-1,1]){
-    slab(520+s*83,1160,21,42,4,4,0,true)
-    slab(520+s*51,1164,11,34,11,1,0,true)
+    photoSlab(520+s*83,1160,21,42,4,'granite','图书馆')
+    photoSlab(520+s*51,1164,11,34,11,'library','图书馆')
     for(let j=0;j<6;j++)box(520+s*(7.97+j*7.97),29,1179.2,.32,32,.53,edge)
     box(520+s*44,26,1180,1.2,45,2,edge)
   }
@@ -121,14 +127,16 @@ export function library(){
   for(let i=-12;i<=12;i++)box(520+i*2.38,7.4,1187.46,.15,12,.2,0x728088)
   portico(520,1190,48,10,7)
   hip(520,10.55,1190,51,8,2)
-  label('图书馆',520,14.7,1193,17,4.2)
+  for(let j=-2;j<=2;j++)box(520+j*3.84,13.29,1192.67,.14,6.21,.16,0x676869)
+  for(const y of [12.95,15.48])box(520,y,1192.77,17.1,.095,.092,0x4f5456)
+  label('图 书 馆',520,14.37,1193,17.4,3.87,'#bc2025',0,'Microsoft YaHei')
   for(const s of [-1,1]){
     box(520+s*30,7.8,1188,2,15.6,5,granite)
     hip(520+s*30,15.6,1188,5,7,1)
   }
-  for(let i=0;i<3;i++)cyl(520,.24+i*.42,1207,8-i*1.5,.52,i===2?0x464244:0xaca497)
+  for(let i=0;i<3;i++)cyl(520,.24+i*.42,1207,6.63-i*1.15,.52,i===2?0x464244:0xaca497)
   boulderStone()
-  block(520,1207,12,7)
+  block(520,1207,11,7)
   placeVolume('图书馆',424,0,1137,616,56,1195)
 }
 function boulderStone(){
@@ -138,41 +146,37 @@ function boulderStone(){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
     const n=Math.sin(x*11+3*y)*Math.cos(z*14-y*8)+.46*Math.sin(36*y+9*x)
     const h=1+.09*n
-    p.setXYZ(i,6.8*x*h,Math.max(-1.92,2.66*y*h+1.38*x-.47*Math.sin(6*x)),2.45*z*h)
+    p.setXYZ(i,4.73*x*h,Math.max(-1.53,1.87*y*h+.92*x-.31*Math.sin(6*x)),2.01*z*h)
     const tint=.35+.08*n
     colors.push(tint,tint*.98,tint*.94)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   g.computeVertexNormals()
-  mesh(g,new T.MeshLambertMaterial({vertexColors:true}),520,3.1,1207)
+  mesh(g,new T.MeshLambertMaterial({vertexColors:true}),520,2.68,1207)
   boulder(515,1.9,1208,2,1.64,1.26,0x999184)
   boulder(523,1.84,1209,2.7,1.17,1.1,0x928b7c)
 }
 export function mingde(){
-  slab(518,902,188,24,7,0,0,true)
-  slab(518,906,32,26,8,6,0,true)
-  portico(518,922,23,6.2,5)
-  for(let i=1;i<=7;i++){
-    box(518,4.4*i,919.19,32.2,.26,.62,edge)
-    for(const s of [-1,1])box(518+54*s,4.4*i,914.21,74,.27,.67,edge)
+  function wing(x,z,w,d,f,style='mingde'){
+    const h=photoSlab(x,z,w,d,f,style,'明德楼')
+    hip(x,h+.81,z,w+1.5,d+1.5,Math.min(2.22,d*.135),0x365655)
   }
-  for(let i=-4;i<=4;i++)box(518+i*3.99,17.8,919.25,.36,34.6,.62,edge)
-  label('明德楼',518,8.6,925,13,3.2,'#bb291a')
+  wing(518,902,188,24,7)
+  wing(518,906,32,26,8)
+  mingdeCourt()
   for(const s of [-1,1]){
-    slab(518+s*94,901,23,39,7,0,0,true)
-    const x=518+s*68
-    slab(x,970,70,23,5,0,0,true)
-    slab(518+s*99,950,17,64,5,0,0,true)
-    slab(518+s*38,975,14,26,5,5,0,true)
-    box(518+s*38,12,988.2,11,20,.6,0xe0dbca)
-    label('9',518+s*38,8,988.65,2.5,3,'#323943')
-    label(s<0?'B':'C',518+s*38,5.7,988.65,1.6,1.8,'#323943')
-    box(518+s*38,17,988.6,5,5,.46,glass)
-    for(let j=-2;j<=2;j++)box(518+s*38+j,17,988.9,.1,5,.2,edge)
-    for(let j=0;j<6;j++)box(x,4.4*j+.2,981.56,46,.28,.55,edge)
-    for(let j=-5;j<=5;j++)box(x+j*4.05,11,981.69,.36,22,.58,edge)
-    for(let j=0;j<4;j++)box(518+s*76,4.5+j*4.4,935,15,.42,43,edge)
-    for(let j=0;j<5;j++)cyl(518+s*76,9,919+j*9,.54,18,edge)
+    wing(518+s*94,901,23,39,7)
+    wing(518+s*68,970,70,23,5)
+    wing(518+s*99,950,17,64,5)
+    const x=518+s*38
+    wing(x,975,14,26,5)
+    box(x,11,988.28,13.95,22,.44,0xdddcd3)
+    box(x,22.33,988.14,14.21,.88,.64,edge)
+    label('9',x-1,6,988.55,2.5,3,'#343944')
+    label(s<0?'B':'A',x+.3,5.04,988.55,1.1,1.24,'#aa2426')
+    for(const j of [-1,1])box(x+j*5.82,11,988.51,.22,21.9,.12,0xc1bdb2)
+    box(x,3.91,988.52,13.8,.33,.4,0x858b89)
+    placeVolume(s<0?'9B 教学楼':'9A 教学楼',x-7,0,962,x+7,25,988.7)
   }
   placeVolume('明德楼',410,0,879,626,40,933)
 }
@@ -225,29 +229,42 @@ export function gate(){
     label(s>0?'陕西理工大学':'笃学  砺志',520,21,z+s*1.64,15.4,2.64,'#171c23',s>0?0:pi)
   }
   for(let j=-7;j<=7;j++)box(520+j*2.52,20.4,1275.5,1.15,2.45,9,edge)
+  for(const [x,y,w] of [[520,23.33,41],[496,17.92,16],[544,17.92,16]]){
+    box(x,y,1275.5,w,.27,11.28,0x797e7c)
+    for(let j=0;j<w/1.38;j++)box(x-w/2+j*1.38,y-.23,1281.17,.048,.71,.033,0x575a5a)
+  }
+  for(const s of [-1,1]){
+    const x=520+s*34
+    box(x,2.33,1279.71,10.92,4.63,.32,0x87847d)
+    box(x,2.16,1279.91,6.62,2.81,.18,0x243338)
+    for(let i=-2;i<=2;i++)box(x+i*1.62,2.16,1280.04,.11,2.84,.14,edge)
+    box(x,2.68,1280.04,6.67,.11,.13,edge)
+    for(const j of [-1,1])box(x+j*5.38,2.38,1280.06,.58,4.88,.61,0x716e66)
+    box(x,5.05,1275,12.6,.55,10.65,0xb6b1a4)
+  }
   placeVolume('南门',476,0,1269,564,30,1288)
 }
 export function districts(){
+  lakeResidence()
   // Campus massing traced from the supplied reference map. The hand-built
   // hero halls, library and Mingde complex are not repeated here.
-  for(const [x,z,w,d,f,id,a,name] of referenceBlocks){
-    slab(x,z,w,d,f,id,a,id!==3)
-    if(name){
-      const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a))
-      const hw=(w*c+d*s)/2,hd=(w*s+d*c)/2
-      placeVolume(name,x-hw,0,z-hd,x+hw,f*4.4+3,z+hd)
-    }
+  for(const row of referenceBlocks){
+    const [x,z,w,d,f,id,a,name,role]=row
+    if(role)buildWing(row,facades,wallColors)
+    else slab(x,z,w,d,f,id,a,id!==3,0,name)
   }
-  // Simplified surrounding blocks keep the horizon populated at street level.
+  finishComplexes()
+  const {fringe,finish}=cityBlocks()
   for(let i=0;i<16;i++){
     for(const side of [-1,1]){
       for(let j=0;j<2;j++){
         const x=side<0?28-j*106:1030+j*106
         const z=258+i*68
-        if(rnd()>.14)slab(x,z,Math.floor(rnd(32,62)),25,Math.floor(rnd(4,19)),pick([0,1,5,7]))
+        if(rnd()>.14)fringe(x,z,Math.floor(rnd(32,62)),25,Math.floor(rnd(4,19)),pick([0,1,5,7]))
         const north=side<0?158-j*91:1388+j*94
-        if(i<14&&rnd()>.2)slab(4+i*80,north,Math.floor(rnd(32,60)),23,Math.floor(rnd(4,20)),pick([0,1,5,7]))
+        if(i<14&&rnd()>.2)fringe(4+i*80,north,Math.floor(rnd(32,60)),23,Math.floor(rnd(4,20)),pick([0,1,5,7]))
       }
     }
   }
+  finish()
 }

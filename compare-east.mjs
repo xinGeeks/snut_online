@@ -8,7 +8,16 @@ const pools=process.argv.includes('--pools')
 const gate=process.argv.includes('--gate')
 const green=process.argv.includes('--green')
 const street=process.argv.includes('--street')
-const views=street?[
+const daylight=process.argv.includes('--daylight')
+const views=daylight?[
+  ['reference',[981,26.8,558],[925,23.35,558],1967,1188],
+  ['gate',[981,26.8,558],[925,23.35,558],1440,1264],
+  ['entry',[912,2.12,547.6],[866,6.25,557]],
+  ['walk',[950,2.12,558],[930,5.142704,558]],
+  ['trees',[866,2.12,535],[853,5.6,528]],
+  ['north',[833,21.7,583],[833,8.4,501],1587,784],
+  ['skyline',[888,64,523],[377,24,419],1600,900]
+]:street?[
   ['parking',[862,2.12,522],[854,1.68,516]],
   ['art',[839.8,2.12,514.3],[835.6,6.4,499]],
   ['windows',[829.2,2.12,504.4],[825.7,3.08,499]],
@@ -158,7 +167,7 @@ try{
     }
   }
   await page.keyboard.press('u')
-  if(street){
+  if(street||daylight){
     await page.setViewportSize({width:1920,height:1080})
     const measurements=await page.evaluate(async()=>{
       const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
@@ -174,7 +183,7 @@ try{
         medianFrameMs:+durations[119].toFixed(1),p95FrameMs:+durations[227].toFixed(1)}
     })
     console.log(measurements)
-    await writeFile('preview/street-'+(process.argv.includes('--before')?'old':'new')+'-benchmark.json',JSON.stringify(measurements,null,2))
+    await writeFile('preview/'+(daylight?'daylight-':'street-')+(process.argv.includes('--before')?'old':'new')+'-benchmark.json',JSON.stringify(measurements,null,2))
     await page.emulateMedia({reducedMotion:'reduce'})
   }
   if(green&&!process.argv.includes('--before')){
@@ -216,7 +225,8 @@ try{
     await page.setViewportSize({width,height})
     await page.evaluate(view=>window.testCamera(view),view)
     await page.waitForTimeout(300)
-    const prefix=street?(process.argv.includes('--before')?'street-old-':'street-new-'):
+    const prefix=daylight?(process.argv.includes('--before')?'daylight-old-':'daylight-new-'):
+      street?(process.argv.includes('--before')?'street-old-':'street-new-'):
       green?(process.argv.includes('--before')?'green-old-':'green-new-'):
       gate?(process.argv.includes('--before')?'gate-old-':'gate-new-'):
       process.argv.includes('--assets-before')?'previous-':process.argv.includes('--before')?'before-':'east-'
@@ -225,7 +235,7 @@ try{
   }
   if(!pools&&!process.argv.includes('--before')&&!process.argv.includes('--assets-before')){
     await page.context().setOffline(true)
-    await page.goto(new URL('./preview/compare.html'+(street?'#street':green?'#green':gate?'#gate':''),import.meta.url).href)
+    await page.goto(new URL('./preview/compare.html'+(daylight?'#daylight':street?'#street':green?'#green':gate?'#gate':''),import.meta.url).href)
     const buttons=page.locator('nav button')
     assert.equal(await buttons.count(),views.length)
     for(const [i,view] of views.entries()){

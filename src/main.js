@@ -2,8 +2,10 @@
 // and runs the frame loop; rules live in logic/, DOM painting in ui/ and static
 // configuration in data/. Dependencies point one way: main -> logic/ui -> data.
 import * as T from 'three'
-import {scene,environment,updateShadow,colliders} from './world.js'
+import {scene,environment,updateShadow,spatial,sunDirection} from './world.js'
+import {campusShadows} from './campus-shadows.js'
 import {inLake} from './ground.js'
+import {updateSwimmingPools} from './landscape.js'
 import {ripple} from './lakeside.js'
 import {east,eastFloor} from './east-gate.js'
 import {setQuality,eastVisibility,eastDetails} from './east/materials.js'
@@ -16,7 +18,7 @@ import {sideHalls} from './east/layout.js'
 import {gateBlocked,updateGates} from './east/pedestrian.js'
 import {buildCampus} from './app/campus.js'
 import {createState,isOverview} from './logic/state.js'
-import {createViews,OVERVIEW_INDEX,QUALITY_STORAGE_KEY,BASE_QUALITY} from './data/views.js'
+import {createViews,NORTH_GATE_VIEW_INDEX,OVERVIEW_INDEX,QUALITY_STORAGE_KEY,BASE_QUALITY} from './data/views.js'
 import {createNavigation,movePlayer,descendForWalk} from './logic/navigation.js'
 import {createRadar} from './ui/radar.js'
 import {createPersonPin} from './ui/person-pin.js'
@@ -32,12 +34,10 @@ if(!context){
   throw new Error('WebGL2 unavailable')
 }
 const renderer=new T.WebGLRenderer({canvas,context})
-// PBR Neutral rolls off clipped plaster and sky highlights without the hue
-// shift of a filmic curve. The direct path and the courtyard composite both
-// end with this tone mapping and the same exposure.
-renderer.toneMapping=T.NeutralToneMapping
-renderer.toneMappingExposure=1.15
-const renderCourtyard=touch?null:contactPass(renderer)
+// Both paths apply the same filmic shoulder once, after scene lighting.
+renderer.toneMapping=T.ACESFilmicToneMapping
+renderer.toneMappingExposure=1.06
+let renderCourtyard
 const camera=new T.PerspectiveCamera(55,1,.13,2600)
 const eye=camera.position,dialog=$('dialog')
 camera.rotation.order='YXZ'
@@ -46,15 +46,15 @@ environment(renderer)
 const quality=$('#quality')
 try{quality.value=localStorage.getItem(QUALITY_STORAGE_KEY)||BASE_QUALITY}catch{}
 const low=()=>quality.value==='low'||(quality.value==='auto'&&touch)
-const {eastReady,chart}=buildCampus(renderer,low)
+const {eastReady,chart,roadNetwork,walks,planting}=buildCampus(renderer,low)
 
 // Wiring between layers. State is the single mutable source; navigation is a
 // pure rules service; the UI components only read state snapshots.
 const state=createState(eye)
 const views=createViews(east)
-const navigation=createNavigation({colliders,gateBlocked,inLake})
+const navigation=createNavigation({spatial,gateBlocked,inLake})
 const free=navigation.free
-const radar=createRadar($('#map'),chart)
+const radar=createRadar($('#map'),chart,roadNetwork)
 const personPin=createPersonPin($('#personPin'),camera)
 const tooltip=createBuildingTooltip({canvas,camera,dialog,touch})
 
@@ -108,12 +108,14 @@ function jump(i){
   state.yaw=camera.rotation.y;state.pitch=camera.rotation.x
   setFlight(true)
   resize()
-  $('nav').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',j===i))
+  $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',Number(b.dataset.view)===i))
   $('#name').textContent=name
 }
-views.slice(0,7).forEach(([name],i)=>{
+views.forEach(([name],i)=>{
+  if(i>6&&i!==NORTH_GATE_VIEW_INDEX)return
   const b=document.createElement('button')
-  b.textContent=name;b.title=(i+1)+' · '+name;b.onclick=()=>jump(i)
+  b.dataset.view=i
+  b.textContent=name;b.title=(i===NORTH_GATE_VIEW_INDEX?'B':i+1)+' · '+name;b.onclick=()=>jump(i)
   $('nav').append(b)
 })
 jump(6)
@@ -160,7 +162,7 @@ function animate(now){
   const detail=!touch&&!low()
   const windy=updateWind(eye,now*.001,detail)
   if(!state.dirty&&(!(nearLake||nearPool||windy)||now-rendered<(touch?62:40)))return
-  if(!state.fly)eye.y=2.12+(navigation.onDeck(eye.x,eye.z)?.84:0)+eastFloor(eye.x,eye.z)
+  if(!state.fly)eye.y=2.12+(navigation.onDeck(eye.x,eye.z)?.84:0)+Math.max(eastFloor(eye.x,eye.z),walks.floor(eye.x,eye.z))
   camera.rotation.set(state.pitch,state.yaw,0)
   if(state.dirty){
     radar.draw(state)
@@ -168,13 +170,17 @@ function animate(now){
   }
   const near=eye.y>150?6:eye.y>45?.85:.16
   if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
-  scene.fog.density=.0011/(1+Math.max(0,eye.y-28)*.0072)
+  scene.fog.density=.00086/(1+Math.max(0,eye.y-28)*.0045)
   eastVisibility(eye)
-  if(state.dirty)updateGrass(eastDetails,eye,detail)
+  if(state.dirty){
+    updateGrass(eastDetails,eye,detail)
+    planting?.update(eye,detail)
+  }
   if(eye.y>195)updateShadow(renderer,529,805,true)
   else updateShadow(renderer,eye.x,eye.z,eye.y>92)
-  if(state.active>=6)captureCourtyard(renderer)
+  if(state.active>=6&&state.active!==NORTH_GATE_VIEW_INDEX)captureCourtyard(renderer)
   nearPool=updatePools(camera,now*.001,state.dirty)
+  updateSwimmingPools(now*.001)
   ripple(now*.001,state.dirty)
   const contact=1-T.MathUtils.smoothstep(Math.hypot(eye.x-855,eye.y,eye.z-558),142,227)
   if(renderCourtyard&&!low()&&contact>0)renderCourtyard(scene,camera,contact)
@@ -184,8 +190,10 @@ function animate(now){
   tooltip.refresh()
   if($('#loading')){const loading=$('#loading');loading.style.opacity=0;setTimeout(()=>loading.remove(),450)}
 }
-eastReady.then(()=>{
+Promise.all([eastReady,touch?null:contactPass(renderer)]).then(([,pass])=>{
+  renderCourtyard=pass
   setQuality(!low(),renderer)
+  if(!touch)campusShadows(scene,sunDirection,renderer)
   requestAnimationFrame(animate)
 }).catch(error=>{
   console.error(error)

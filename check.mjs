@@ -1,3 +1,4 @@
+import {chartFrame} from './src/data/spatial.js'
 import {chromium} from 'playwright-core'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -14,10 +15,27 @@ try{
   await page.waitForSelector('#loading',{state:'detached',timeout:30000})
   async function shot(name){
     await page.waitForTimeout(350)
-    await page.screenshot({path:'preview/'+name+'.jpg',quality:92})
+    await page.screenshot({animations:'disabled',path:'preview/'+name+'.jpg',quality:92})
     console.log(name,await page.locator('#name').innerText())
   }
   await shot('east-start')
+  await page.keyboard.press('b')
+  assert.equal(await page.locator('#name').innerText(),'北门')
+  assert.equal(await page.locator('nav .active').innerText(),'北门')
+  await shot('north-gate')
+  await page.keyboard.press('v')
+  assert.equal(await page.locator('#fly span').innerText(),'步行')
+  await page.getByRole('button',{name:'北门'}).click()
+  assert.equal(await page.locator('nav .active').innerText(),'北门')
+  await page.keyboard.press('7')
+  const mapPixels=()=>page.locator('#map').evaluate(el=>el.toDataURL())
+  await page.waitForFunction(()=>document.querySelector('nav .active')?.textContent==='东门')
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  const originalMap=await mapPixels()
+  await page.keyboard.press('n')
+  await page.waitForFunction(v=>document.querySelector('#map').toDataURL()!==v,originalMap)
+  await page.keyboard.press('n')
+  await page.waitForFunction(v=>document.querySelector('#map').toDataURL()===v,originalMap)
   await page.keyboard.press('3')
   await shot('lake')
   const names=['南门','图书馆','天汉湖','明德楼','田径场','全景','东门']
@@ -30,13 +48,13 @@ try{
   await shot('east-portrait')
   await page.setViewportSize({width:800,height:500})
   // Walk through both openings and verify the centre stone stops the camera.
-  const paths=await page.evaluate(async()=>{
+  const paths=await page.evaluate(async frameOrigin=>{
     const ctx=document.querySelector('#map').getContext('2d')
     const draw=ctx.drawImage
     let x,z
     ctx.drawImage=function(img,u,v,w,h,...args){
-      x=u+w/2-105
-      z=v+h/2+133
+      x=u+w/2+frameOrigin.x
+      z=v+h/2+frameOrigin.z
       return draw.call(this,img,u,v,w,h,...args)
     }
     const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
@@ -44,7 +62,7 @@ try{
     const paths=[]
     try{
       for(const side of ['KeyA','KeyD',null]){
-        document.querySelector('nav button:last-child').click()
+        document.querySelector('nav button[data-view="6"]').click()
         document.querySelector('#fly').click()
         await frame()
         key('keydown','ShiftLeft')
@@ -91,7 +109,7 @@ try{
       }
       return paths
     }finally{ctx.drawImage=draw}
-  })
+  },chartFrame)
   console.log('East entrance paths',paths)
   assert.ok(paths[0][0]<=912&&paths[0][1]>568)
   assert.ok(paths[1][0]<784&&Math.abs(paths[1][1]-558)<1)

@@ -1,3 +1,4 @@
+import {NORTH_GATE_VIEW_INDEX} from '../data/views.js'
 // Presentation layer adapter: keyboard, pointer, wheel and touch gestures.
 // It translates raw DOM events into state changes and named commands; it never
 // touches the scene graph or renders anything.
@@ -80,6 +81,8 @@ export function createControls({canvas,dialog,state,isTouch,commands}){
     state.keys.add(e.code)
     if(e.repeat)return
     if(/^Digit[0-9]$/.test(e.code))commands.jump((+e.code.slice(-1)+9)%10)
+    if(e.code==='KeyB')commands.jump(NORTH_GATE_VIEW_INDEX)
+    if(e.code==='KeyN'){state.showRoads=!state.showRoads;state.dirty=true}
     if(e.code==='KeyV')commands.toggleFlight()
     if(e.code==='KeyU')commands.hideUi()
     if(e.code==='KeyH')commands.showHelp()

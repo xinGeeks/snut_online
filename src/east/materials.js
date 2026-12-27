@@ -9,9 +9,9 @@ import {placeBox} from '../logic/places.js'
 import eastAsset from '../../models/east.glb?url'
 import skyMask from './maps/gate_ao.png?url'
 import skyAsset from './maps/kloofendal_48d_partly_cloudy_puresky_hdri.hdr?url'
+import {metresPerUnit as metre,eastOrigin,eastBuildings} from '../data/spatial.js'
 const files=import.meta.glob('./maps/*.jpg',{eager:true,query:'?url',import:'default'})
 const loader=new T.TextureLoader()
-const metre=.78
 let campus,sky,proxy
 export const eastDetails=new T.Group()
 scene.add(eastDetails)
@@ -148,11 +148,11 @@ export async function loadEast(renderer,low){
   const env=new T.PMREMGenerator(renderer)
   scene.environment=env.fromEquirectangular(hdr).texture
   env.dispose()
-  scene.environmentIntensity=.32
-  // Keep the horizon in the hand-built mountain mesh, blend a real daylight sky above it.
+  scene.environmentIntensity=.38
+  hdr.wrapS=T.RepeatWrapping
   sky=scene.getObjectByName('Sky')
   const root=glb.scene
-  root.position.set(925,0,558)
+  root.position.set(eastOrigin.x,0,eastOrigin.z)
   root.rotation.y=pi/2
   root.scale.setScalar(1/metre)
   root.traverse(o=>{
@@ -201,12 +201,9 @@ export async function loadEast(renderer,low){
   proxy=new T.Group()
   const wall=new T.MeshLambertMaterial({color:0xcdcac5})
   const roof=new T.MeshLambertMaterial({color:0x53656d})
-  for(const [x,z,w,d,h] of [
-    [760,558,32,71,49],[826,490,38,18,25],[849.4,493.5,8.8,17,29],[865,489,22,22,15],
-    [835,625.5,62,15,27],[857.5,620.85,45,17.5,12.5],[852,621,9,13,33.6]
-  ]){
-    const body=new T.Mesh(new T.BoxGeometry(w,h,d),wall)
-    const lid=new T.Mesh(new T.BoxGeometry(w+1,1,d+1),roof)
+  for(const [,x,z,w,d,h,shape] of eastBuildings){
+    const body=new T.Mesh(shape?new T.CylinderGeometry(w/2,w/2,h,20):new T.BoxGeometry(w,h,d),wall)
+    const lid=new T.Mesh(shape?new T.CylinderGeometry((w+1)/2,(w+1)/2,1,20):new T.BoxGeometry(w+1,1,d+1),roof)
     body.position.set(x,h/2,z);lid.position.set(x,h+.5,z)
     proxy.add(body,lid)
   }
@@ -217,7 +214,7 @@ export async function loadEast(renderer,low){
     plazaShade(s)
     s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
-      vec2 pos=vMapUv*(5.7/.78);
+      vec2 pos=vMapUv*(5.7/${metre});
       float edge=abs(pos.y-558.);
       vec2 tree=vec2(abs(mod(pos.x-824.5,13.)-6.5),abs(edge-30.));
       float bed=distance(tree,min(tree,vec2(2.45)));
@@ -233,7 +230,7 @@ export async function loadEast(renderer,low){
   apron.onBeforeCompile=s=>{
     s.uniforms.skyVisibility={value:visibility}
     s.fragmentShader='uniform sampler2D skyVisibility;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-      vec2 pos=vMapUv*(5.8/.78);
+      vec2 pos=vMapUv*(5.8/${metre});
       float u=abs(pos.y-558.), v=925.-pos.x;
       float fine=texture2D(map,vMapUv).g;
       float broad=texture2D(map,vMapUv*.31).g;
@@ -277,7 +274,7 @@ export async function loadEast(renderer,low){
   textured(road,asphalt(4.9),1,.38)
   road.onBeforeCompile=s=>{
     s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
-      vec2 pos=vMapUv*(4.9/.78);
+      vec2 pos=vMapUv*(4.9/${metre});
       vec2 q=pos-vec2(951.,558.);
       float d=abs(q.x);
       float grain=texture2D(map,vMapUv*2.3).r;
@@ -303,7 +300,7 @@ export async function loadEast(renderer,low){
     textured(walk,concrete(4.1),1,.18)
     walk.onBeforeCompile=s=>{
       s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
-        vec2 p=vMapUv*(4.1/.78);
+        vec2 p=vMapUv*(4.1/${metre});
         float south=step(558.,p.y);
         float d=abs(p.y-558.);
         float hall=mix(841.,852.,south);
@@ -328,6 +325,7 @@ export async function loadEast(renderer,low){
   for(const side of [-1,1])paving(798,558+side*21,20,27,.045,granite)
   sky.material.uniforms.hdri.value=hdr
   renderer.shadowMap.needsUpdate=true
+  return asphalt(4.9)
 }
 export function setQuality(high,renderer){
   grade=high
@@ -348,5 +346,4 @@ export function eastVisibility(eye){
   campus.visible=dist<(grade?485:338)||eye.y>100
   proxy.visible=!campus.visible
   eastDetails.visible=campus.visible&&(dist<(grade?400:253)||eye.y>100)
-  sky.material.uniforms.hdriGain.value=1-T.MathUtils.smoothstep(dist,155,385)
 }

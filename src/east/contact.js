@@ -1,5 +1,19 @@
 import * as T from 'three'
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js'
+import volumeUrl from './maps/daylight.bin?url'
+
+// RG8 radiance samples baked from east.glb by models/bake_daylight.py.
+async function daylightVolume(){
+  const response=await fetch(volumeUrl)
+  if(!response.ok)throw Error('Cannot load courtyard light volume')
+  const bytes=new Uint8Array(await response.arrayBuffer())
+  if(bytes.length!==120*92*24*2)throw Error('Invalid courtyard light volume')
+  const t=new T.Data3DTexture(bytes,120,92,24)
+  t.format=T.RGFormat
+  t.minFilter=t.magFilter=T.LinearFilter
+  t.needsUpdate=true
+  return t
+}
 
 // Screen-space contact shading for the desktop courtyard. Reuse scene depth,
 // avoiding a second geometry/normal pass over all the instanced foliage.
@@ -18,6 +32,8 @@ const depth=`
     return clipPlanes.x*clipPlanes.y/mix(clipPlanes.y,clipPlanes.x,d);
   }`
 const occlusion=depth+`
+  uniform highp sampler3D irradiance;
+  uniform mat4 toWorld;
   vec3 viewAt(vec2 uv){
     return vec3((uv-.5)*scale,-1.)*distanceAt(uv);
   }
@@ -49,7 +65,14 @@ const occlusion=depth+`
       ao+=horizon;
       ray=mat2(.707107,.707107,-.707107,.707107)*ray;
     }
-    gl_FragColor=vec4(ao*.125*(1.-smoothstep(155.,245.,-p.z)));
+    vec3 world=(toWorld*vec4(p+1.05*n,1.)).xyz;
+    float slice=(sqrt(.58*.58+.336*max(0.,world.y-.35))-.58)/.168;
+    vec3 coord=vec3((world.xz-vec2(729.,467.))*.5,slice);
+    vec3 edge=min(coord,vec3(119.,91.,23.)-coord);
+    float weight=smoothstep(0.,4.,min(edge.x,min(edge.y,23.-slice)));
+    vec2 light=texture(irradiance,(coord+.5)/vec3(120.,92.,24.)).rg;
+    float fade=1.-smoothstep(193.,245.,-p.z);
+    gl_FragColor=vec4(ao*.125,(1.-light.r)*weight,light.g*weight,1.)*fade;
   }`
 const composite=depth+`
   uniform sampler2D colorMap, shadow;
@@ -57,29 +80,36 @@ const composite=depth+`
   void main(){
     float center=distanceAt(st);
     vec3 color=texture2D(colorMap,st).rgb;
-    float sum=0.,weights=0.;
+    vec3 sum=vec3(0.);
+    float weights=0.;
     if(center<245.){
       for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
         vec2 uv=st+pixel*vec2(float(i),float(j));
         float delta=abs(distanceAt(uv)-center);
         float w=1./(1.+delta*300./center);
-        sum+=texture2D(shadow,uv).r*w;
+        sum+=texture2D(shadow,uv).rgb*w;
         weights+=w;
       }
-      float ao=sum/weights;
-      color*=exp(-vec3(1.85,1.72,1.58)*strength*ao);
+      vec3 fields=sum/weights;
+      float fill=1.-smoothstep(.08,.73,dot(color,vec3(.22,.68,.10)));
+      color*=1.-strength*fields.g*(.19+.51*fill);
+      color+=sqrt(max(vec3(0.),color))*vec3(.104,.077,.048)*fields.b*fill*strength;
+      color*=exp(-vec3(1.82,1.72,1.64)*strength*fields.r);
     }
     // The beauty target stays linear; tone map and encode here.
     gl_FragColor=vec4(color,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
-export function contactPass(renderer){
+export async function contactPass(renderer){
+  const volume=await daylightVolume()
   const beauty=new T.WebGLRenderTarget(1,1,{
-    colorSpace:T.SRGBColorSpace,samples:4,depthTexture:new T.DepthTexture(1,1)
+    type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
+    samples:4,depthTexture:new T.DepthTexture(1,1)
   })
-  const shade=new T.WebGLRenderTarget(1,1,{depthBuffer:false,format:T.RedFormat})
+  const shade=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
   const uniforms={
+    irradiance:{value:volume},toWorld:{value:new T.Matrix4()},
     depthMap:{value:beauty.depthTexture},colorMap:{value:beauty.texture},shadow:{value:shade.texture},
     pixel:{value:new T.Vector2()},clipPlanes:{value:new T.Vector2()},scale:{value:new T.Vector2()},strength:{value:1}
   }
@@ -96,6 +126,8 @@ export function contactPass(renderer){
     const proj=camera.projectionMatrix.elements
     uniforms.scale.value.set(2/proj[0],2/proj[5])
     uniforms.strength.value=strength
+    camera.updateMatrixWorld()
+    uniforms.toWorld.value.copy(camera.matrixWorld)
     renderer.setRenderTarget(beauty)
     renderer.render(scene,camera)
     renderer.setRenderTarget(shade)

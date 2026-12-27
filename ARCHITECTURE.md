@@ -55,13 +55,21 @@ main 帧循环
 
 - **`src/data/views.js`**：`createViews(east)`、`OVERVIEW_INDEX`、`EAST_GATE_VIEW_INDEX`。改机位只改数据。
 - **`src/logic/state.js`**：`createState(eye)` 建会话状态；`isOverview(state)` 是唯一判定。
-- **`src/logic/navigation.js`**：`createNavigation({colliders,gateBlocked,inLake})` 返回 `free/onDeck`；`movePlayer` 是步行的规则；`descendForWalk` 负责落地搜索；`zoneName` 负责地名。它只依赖 `data/views.js`，碰撞数据由组合根注入，不直接 import 场景或 DOM。
+- **`src/logic/navigation.js`**：`createNavigation({spatial,gateBlocked,inLake})` 返回 `free/onDeck`；`movePlayer` 是步行的规则；`descendForWalk` 负责落地搜索；`zoneName` 负责地名。它从 `data/` 读取范围，从 `logic/spatial.js` 读取通行判断，碰撞数据由组合根注入，不直接 import 场景或 DOM。
 - **`src/logic/places.js`**：`placeVolume/placeBox` 注册“可悬停建筑”的体量，`placeAt(raycaster)` 最邻近求交。建筑生成代码只是登记体量，查询方与生成方解耦。
 - **`src/ui/controls.js`**：键盘、拖动、Pointer Lock、滚轮、触屏摇杆/升降。只改 `state` 和调用注入命令。
 - **`src/ui/building-tooltip.js`**：负责 raycast → 文字提示与定位；瞬时 hover 状态只在组件内部，不污染全局状态。
 - **`src/ui/radar.js` / `src/ui/person-pin.js`**：纯绘制组件，只读 state，写入自己的 canvas/DOM。
-- **`src/app/campus.js`**：一次性装配校园（地形、楼栋、绿化、湖面、东门资产加载、小地图），返回 `{eastReady, chart}`。
+- **`src/app/campus.js`**：一次性装配校园（地形、楼栋、绿化、湖面、东门资产加载、小地图），返回 `{eastReady, chart, roadNetwork}`。
 - **`src/main.js`**：现在是组合根/帧循环，不再承担输入 API、DOM 绘制和行走规则实现。
+
+## 校园坐标与车辆寻路
+
+- 规划图向右为 X 正方向，向下为 Z 正方向，Y 表示高度。一个场景单位约 0.78 米。地图原点和边长见 `src/data/spatial.js`。地面、雷达与测试使用 `worldToChart` 和 `chartToWorld` 换算。
+- 静态物体通过 `block(x,z,w,d,a,draw,name)` 一次登记。宽度和深度都传全长，角度沿 Three.js 的 Y 轴旋转。小地图读取同一记录的可见轮廓。32 单位的网格只做候选筛选，最终在旋转矩形的局部坐标中做点或线段测试。动态人行闸机仍由步行服务逐帧查询。
+- `buildCampus` 返回的 `roadNetwork()` 首次调用时建立并缓存静态图。所有静态障碍须在首次查询前登记。按 N 使用这个图生成检查图层。若支持运行时编辑，需同时重建路网和雷达图层。
+- `roadNetwork().findRoute([951,558],[520,1320])` 返回东门外到南门外的路径点，坐标顺序为 X、Z。两端默认在 4 场景单位内匹配最近的可用线段，返回匹配后的中心线端点。未匹配、处于障碍物内或两点不连通时返回 `null`。每条边最多约 3 场景单位，受阻时整段剔除。宽度余量在矩形局部轴上计算。
+- 车辆路径仅规划静态中心线。驾驶控制器仍需处理车身长度、动态交通和转弯。`logic/roads.js` 将 `reference-layout.js` 的道路与 `spatial.js` 中的东门车道连接成路网。地面、雷达和占地检查共享路口坐标，停车带与通行中心线分开计算。
 
 ## 为什么没有引入事件总线 / ECS
 

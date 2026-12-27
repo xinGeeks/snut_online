@@ -6,10 +6,10 @@ import {gardenPools} from './east/pools.js'
 import {facadeDetails} from './east/facades.js'
 import {car} from './landscape.js'
 import {planting,lawn,treeSeat,rootShade,flowerPot} from './east/trees.js'
-import {sideHalls} from './east/layout.js'
+import {sideHalls,westParking,parkingPose} from './east/layout.js'
 import {parkedCar,streetModels,streetTree,scooterRows} from './east/street.js'
-
-export const east={x:925,z:558}
+import {eastOrigin as east,eastBuildings,pools,courtyardLanes} from './data/spatial.js'
+export {east}
 const {x:X,z:Z}=east
 const brass=0xc99b44, steel=0xc9cfd1, dark=0x303841, yellow=0xffc329
 const local=(u,v,h)=>V(X-v,h,Z-u)
@@ -229,11 +229,14 @@ function plaza(){
     }
     for(const v of [52,95])lamp(s*34.71,v)
     lamp(s*14.55,105.4)
-    const park=streetModels?parkedCar:car
     const {parking}=s<0?sideHalls.art:sideHalls.zhiyuan
-    for(const x of parking)park(x,Z+s*42,pi*.5)
-    for(let i=0;i<7;i++)park(787-i*6.9,Z+s*40.25,pi*.5)
-    obstacle(s*21.76,133,25.59,16.6)
+    const lane=courtyardLanes.find(l=>l.side===s)
+    for(const x of [...parking,...westParking]){
+      const {z,angle}=parkingPose(lane,x)
+      if(streetModels)parkedCar(x,z,angle)
+      else car(x,z,pi*.5+angle)
+    }
+    obstacle(s*(pools.inner+pools.outer)/2,(pools.near+pools.far)/2,pools.outer-pools.inner+.34,pools.far-pools.near+.2)
     terrace(s)
     sideGarden(s)
     // Stair cheeks and the raised portico.
@@ -243,32 +246,30 @@ function plaza(){
     for(let j=0;j<5;j++)obstacle(s*(9.3+j*5.5),143.43,.68,.66)
     obstacle(s*28.6,161,13.9,28.3)
   }
-  // Right-hand art hall, tower, studio rotunda and link.
-  block(826,490,38,18,0,true)
+  // Share the distant silhouettes and the radar footprints. Only the rim
+  // of the rotunda is solid, leaving the inner court open.
+  for(const [name,x,z,w,d,,shape] of eastBuildings){
+    if(shape==='rotunda'){
+      for(let i=0;i<20;i++){
+        const a=i*pi/10,r=w/2-1.06
+        block(x+r*Math.sin(a),z+r*Math.cos(a),3.24,1.04,a,true,name)
+      }
+    }else block(x,z,w,d,0,true,name)
+  }
   block(810,500.3,4,2.6)
-  block(849.4,493.5,8.8,17,0,true)
   block(841,499.09,7.4,.6)
   for(const x of [837.27,844.73])block(x,500.7,.41,.49)
-  block(862.5,480.5,19.4,6,0,true)
-  block(855.4,488,5.4,11,0,true)
-  for(let i=0;i<20;i++){
-    const a=i*pi/10
-    block(865+9.94*Math.sin(a),489+9.94*Math.cos(a),3.24,1.04,a,true)
-  }
   shade(841,492,91,39)
   // Left-hand Zhiyuan hall and projecting lobby.
-  block(835,625.5,62,15,0,true)
-  block(857.5,620.85,45,17.5,0,true)
   block(852,611.87,8.72,.36)
   for(const x of [847.02,856.98])block(x,611.27,1.06,1.74)
   shade(841,622,106,34)
-  obstacle(0,165,71,32,true)
   obstacle(0,146.1,16.6,5.35)
   shade(765,Z,65,94)
 }
 export function eastFloor(x,z){
-  if(Math.abs(x-841)<4.2&&z>499&&z<=503.685)return Math.min(.4,.13*(1+Math.floor((503.685-z)/.35)))
-  if(Math.abs(x-852)<6.48&&z>=606.75&&z<613)return Math.min(.6,.15*(1+Math.floor((z-606.75)/.4)))
+  if(Math.abs(x-sideHalls.art.entry)<4.2&&z>499&&z<=503.685)return Math.min(.4,.13*(1+Math.floor((503.685-z)/.35)))
+  if(Math.abs(x-sideHalls.zhiyuan.entry)<6.48&&z>=606.75&&z<613)return Math.min(.6,.15*(1+Math.floor((z-606.75)/.4)))
   if(Math.abs(z-Z)>8.2||x<780||x>814.5)return 0
   const d=814.5-x
   const steps=v=>Math.min(15,Math.max(0,1+Math.floor(v/.38)))

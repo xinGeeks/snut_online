@@ -34,13 +34,35 @@ footer{margin:14px 0;justify-content:space-between;color:#bcc8c8}
 <footer>拖动分隔线对比同一机位，按数字键 1 到 7 切换视角。<a href="../dist/campus.html">进入场景 ↗</a></footer>
 </main>
 <script>
+addEventListener('hashchange',()=>location.reload())
 const gate=location.hash==='#gate'
 const green=location.hash==='#green'
 const street=location.hash==='#street'
+const daylight=location.hash==='#daylight'
+const vegetation=location.hash==='#vegetation'
+if(vegetation)document.querySelector('h1').textContent=document.title='南校区 · E 阶段植被'
+const roads=location.hash==='#roads'
+if(roads)document.querySelector('h1').textContent=document.title='南校区 · D 阶段道路与人行道'
+const lanes=location.hash==='#lanes'
+if(lanes)document.querySelector('h1').textContent=document.title='东门 · 知行楼两侧道路'
+const perimeter=location.hash==='#perimeter'
+if(perimeter)document.querySelector('h1').textContent=document.title='南校区 · C 阶段北门与校园边界'
+const wings=location.hash==='#wings'
+if(wings)document.querySelector('h1').textContent=document.title='南校区 · B 阶段建筑轮廓'
+const layout=location.hash==='#layout'
+if(layout)document.querySelector('h1').textContent=document.title='南校区 · A 阶段布局校正'
+if(daylight)document.querySelector('h1').textContent=document.title='东门光照与城市远景'
 if(street)document.querySelector('h1').textContent=document.title='东门道路与楼宇'
 if(green)document.querySelector('h1').textContent=document.title='东门植被与光影'
 if(gate)document.querySelector('h1').textContent=document.title='东门精修对比'
-const views=street?{parking:'车道',art:'艺术楼',windows:'窗台',zhiyuan:'致远楼',doors:'知行楼门厅',zhixing:'知行楼',aerial:'航拍'}:
+const views=vegetation?{track:'操场树荫',east:'知行楼南侧',lake:'天汉湖',garden:'公寓庭院',north:'东关正街',meadow:'楼后草坪',aerial:'校园航拍'}:
+  roads?{turn:'西南路口',walk:'人行道',back:'知行楼后',crossing:'北侧路口',dorm:'公寓区',track:'操场南侧',plan:'东门俯视'}:
+  lanes?{plan:'东门俯视',south:'南侧车道',north:'北侧车道',corner:'西南路口',back:'楼后道路',approach:'朝向广场',entry:'进校视角'}:
+  perimeter?{gate:'北门',inside:'校内回望',street:'东关正街',district:'北侧楼群',west:'西门',north:'北侧俯视',campus:'全校'}:
+  wings?{west:'西侧楼群',boxue:'博学楼',bosi:'博思楼',boyuan:'博远楼',east:'宿舍区',dorms:'东侧公寓',garden:'公寓庭院'}:
+  layout?{track:'小操场',sports:'游泳池与看台',housing:'东侧宿舍',north:'北侧',west:'博思楼',south:'南门两侧',campus:'全校'}:
+  daylight?{reference:'实景机位',gate:'东门',entry:'进校',walk:'校门正面',trees:'树池',north:'艺术楼',skyline:'城市远景'}:
+  street?{parking:'车道',art:'艺术楼',windows:'窗台',zhiyuan:'致远楼',doors:'知行楼门厅',zhixing:'知行楼',aerial:'航拍'}:
   green?{trees:'树池',sun:'林荫',garden:'草坪',parking:'路边绿化',plaza:'广场',art:'艺术楼',reference:'航拍'}:
   gate?{walk:'校门正面',reference:'航拍',stone:'校名石',arcade:'人行通道',entry:'进校',plaza:'广场',exit:'出校'}:
   {trees:'树池近景',parking:'路边车辆',zhixing:'知行楼',plaza:'广场',arcade:'人行通道',walk:'东门地面',reference:'航拍'}
@@ -54,9 +76,13 @@ for(const [id,label] of Object.entries(views)){
   b.textContent=label
   b.onclick=()=>{
     for(const item of nav.children)item.setAttribute('aria-pressed',String(item===b))
-    const group=street?'street':green?'green':gate?'gate':''
+    const group=vegetation?'vegetation':roads?'roads':lanes?'lanes':perimeter?'perimeter':wings?'wings':layout?'layout':daylight?'daylight':street?'street':green?'green':gate?'gate':''
     document.querySelector('#after').src=(group?group+'-new-':'east-')+id+'.jpg'
     document.querySelector('#before').src=(group?group+'-old-':'previous-')+id+'.jpg'
+    if(layout||wings||perimeter){
+      const ratio=perimeter?({north:1780/700,campus:.8}[id]||1.6):wings?({west:1020/1824,east:1094/1864}[id]||1.6):{campus:.8,north:2,south:2.5}[id]||1.2
+      document.querySelector('figure').style.cssText='margin:auto;max-width:calc((100vh - 155px)*'+ratio+')'
+    }
     range.value=50
     split()
   }

@@ -8,6 +8,7 @@ export function createState(eye){
   return {
     eye,
     fly:true,
+    showRoads:false,
     yaw:0,
     pitch:0,
     active:2,

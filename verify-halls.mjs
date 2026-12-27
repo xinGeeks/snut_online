@@ -1,3 +1,4 @@
+import {chartFrame} from './src/data/spatial.js'
 import {chromium} from 'playwright-core'
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
@@ -35,7 +36,7 @@ try{
     await page.screenshot({path:'preview/east-zhiyuan-portrait.jpg',quality:93})
     // Read map centres from the actual offline HUD, without exposing a scene API.
     await page.setViewportSize({width:720,height:420})
-    const stops=await page.evaluate(async()=>{
+    const stops=await page.evaluate(async frameOrigin=>{
       const ctx=document.querySelector('#map').getContext('2d'),draw=ctx.drawImage
       const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
       const press=(code,down=true)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}))
@@ -43,8 +44,8 @@ try{
       const result=[]
       let x,z
       ctx.drawImage=function(img,u,v,w,h,...args){
-        x=u+w/2-105
-        z=v+h/2+133
+        x=u+w/2+frameOrigin.x
+        z=v+h/2+frameOrigin.z
         return draw.call(this,img,u,v,w,h,...args)
       }
       try{
@@ -63,7 +64,7 @@ try{
         }
       }finally{ctx.drawImage=draw}
       return result
-    })
+    },chartFrame)
     console.log('Walk stops',stops)
     // Movement is split into collision checks no more than .35 units apart.
     const doors=[[782.085,558,'知行楼'],[841,499.9,'艺术楼'],[852,611.18,'致远楼']]

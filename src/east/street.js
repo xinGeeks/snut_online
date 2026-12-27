@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {metresPerUnit} from '../data/spatial.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {block,box,panel,paint,shade,instance,bake,pi,rod,orb,V} from '../world.js'
 import {glaze} from './glass.js'
@@ -7,7 +8,7 @@ import carUrl from '../../models/east-car.glb?url'
 import treeUrl from '../../models/east-tree.glb?url'
 
 const trees=[],cars=[]
-const scale=1/.78
+const scale=1/metresPerUnit
 export const streetModels=!matchMedia('(pointer:coarse)').matches
 
 // Layout and collisions are available synchronously, before the GLBs arrive.
@@ -37,11 +38,11 @@ plates.onBeforeCompile=s=>{
     vColor=vec3(1.);
   `)
 }
-export function parkedCar(x,z){
+export function parkedCar(x,z,angle=0){
   const index=cars.length
   const tint=[0xf7f5ed,0xadb7bf,0x203145,0x921f1a,0xcdd5db,0x24272b,0xe6e6e4,0x355a70,0xfaf7f0,0x4c5153,0x8c9198][index%11]
   // The original model points down -X. Keep both rows parallel to the kerb.
-  const a=(z<558?pi:0)+.018*Math.sin(x)
+  const a=angle+(z<558?pi:0)+.018*Math.sin(x)
   cars.push({x,z,a,w:scale,h:scale,d:scale,tint})
   block(x,z,4.45*scale,2.01*scale,a)
   for(const end of [-1,1]){

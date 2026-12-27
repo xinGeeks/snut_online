@@ -1,0 +1,21 @@
+{
+  "browser": "159.0.8154.113",
+  "frames": 300,
+  "results": [
+    {
+      "mode": "desktop",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 SUPER (0x00001E84) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderSize": [
+        1920,
+        1080
+      ],
+      "fps": 114.3,
+      "medianFrameMs": 7,
+      "p95FrameMs": 13.9
+    }
+  ]
+}

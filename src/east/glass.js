@@ -104,6 +104,8 @@ export function glaze(m,style){
         outgoingLight=mix(outgoingLight,vec3(.51,.51,.48),max(bar.x,bar.y)*.85);
       `:`
         vec3 glass=inside*.68+reflected*vec3(.69,.81,1.)*(fresnel+.16*seed+.016);
+        // A03: the tall central curtain wall is less blue than the side windows.
+        ${style==='curtain'?'glass=mix(glass,vec3(dot(glass,vec3(.21,.72,.07))),.44)+vec3(.032,.035,.02);':''}
         outgoingLight=mix(outgoingLight,glass,.94);
       `}
       #include <opaque_fragment>`)

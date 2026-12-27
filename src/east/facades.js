@@ -100,7 +100,7 @@ export function facadeDetails(){
   }
   for(let j=0;j<13;j++)for(let k=-3;k<=3;k++){
     const x=776.89,pz=z+2.02*k
-    panel(curtain,x+.09,11.5+j*2.68,pz,1.986,2.637,pi/2,0,pick([0x748998,0x697f8b,0x84a1bd]))
+    panel(curtain,x+.09,11.5+j*2.68,pz,1.986,2.637,pi/2,0,pick([0x939b96,0x87918c,0x9fa9a3]))
   }
   for(let k=-3.5;k<=3.5;k++)box(777.04,27.59,z+2.02*k,.13,34.13,.052,0x435868)
   for(let k=0;k<=13;k++)box(777.04,10.16+2.68*k,z,.13,.061,14.16,0x394a56)
@@ -114,7 +114,13 @@ export function facadeDetails(){
     box(778.24,3.33,z+side*20.25,.09,.095,24,0x70787d)
   }
   doors(781.49,z,pi/2,14.46,5.4,9.62,6,3.08)
-  label('知行楼',777.5,15.6,z,13.65,3.06,'#ba1631',pi/2)
+  label('知 行 楼',777.5,15.6,z,14.13,3.21,'#ba1631',pi/2)
+  // A03/A10: spaced lettering, pale vertical jambs and continuous terrace fascia.
+  for(const side of [-1,1]){
+    box(777.26,27.53,z+side*7.23,.49,34.6,.37,0xe4e2d9)
+    box(783.15,5.27,z+side*20.31,.66,.29,24.25,0xdad7c9)
+    for(let i=0;i<5;i++)box(781.57,2.54,z+side*(9.3+i*5.5),.65,5.08,.65,0xc9c3b7)
+  }
   // The illuminated ribbon is attached to the front of the deep canopy.
   panel(new T.MeshBasicMaterial({color:0xd61138}),784.53,9.84,z,43.2,1.1,pi/2)
   label('扎根秦巴  服务区域  内涵建设  特色发展  全面推进陕西理工大学事业发展',784.56,9.86,z,40.7,1.04,'#fff8ee',pi/2,'Microsoft YaHei')
